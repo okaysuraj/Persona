@@ -12,13 +12,14 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: Spacing.md,
-    paddingTop: 52,
+    paddingTop: 12,
     paddingBottom: 12,
-    backgroundColor: '#161514',
+    backgroundColor: '#101114',
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(255, 255, 255, 0.08)',
   },
   backBtn: {
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
@@ -40,7 +41,7 @@ export const styles = StyleSheet.create({
     borderColor: 'rgba(245, 158, 11, 0.3)',
   },
   harmonyText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
     color: '#F59E0B',
   },
@@ -62,16 +63,16 @@ export const styles = StyleSheet.create({
     marginBottom: 6,
   },
   badgeText: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '700',
     color: Colors.terracotta,
-    letterSpacing: 1.2,
+    letterSpacing: 0.4,
   },
   heroTitle: {
-    fontSize: 26,
+    fontSize: 30,
     fontWeight: '700',
     color: Colors.text,
-    letterSpacing: -0.3,
+    letterSpacing: -0.8,
   },
   heroSubtitle: {
     fontSize: 13,
@@ -80,10 +81,10 @@ export const styles = StyleSheet.create({
     lineHeight: 18,
   },
   sectionLabel: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '700',
     color: Colors.textMuted,
-    letterSpacing: 1.0,
+    letterSpacing: 0.4,
     marginBottom: 8,
     marginTop: 8,
   },
@@ -91,6 +92,7 @@ export const styles = StyleSheet.create({
     marginBottom: 10,
   },
   companionChip: {
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
@@ -102,7 +104,7 @@ export const styles = StyleSheet.create({
     borderColor: 'rgba(255, 255, 255, 0.08)',
   },
   companionChipActive: {
-    backgroundColor: 'rgba(200, 90, 50, 0.15)',
+    backgroundColor: 'rgba(240, 173, 150, 0.15)',
     borderColor: Colors.terracotta,
   },
   companionAvatar: {
@@ -131,6 +133,7 @@ export const styles = StyleSheet.create({
     marginBottom: 16,
   },
   themeChip: {
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
@@ -142,11 +145,11 @@ export const styles = StyleSheet.create({
     borderColor: 'rgba(255, 255, 255, 0.07)',
   },
   themeChipActive: {
-    backgroundColor: 'rgba(200, 90, 50, 0.12)',
-    borderColor: 'rgba(200, 90, 50, 0.35)',
+    backgroundColor: 'rgba(240, 173, 150, 0.12)',
+    borderColor: 'rgba(240, 173, 150, 0.35)',
   },
   themeChipText: {
-    fontSize: 11,
+    fontSize: 12,
     color: Colors.textMuted,
     fontWeight: '500',
   },
@@ -161,13 +164,13 @@ export const styles = StyleSheet.create({
   turnCard: {
     padding: 14,
     borderRadius: 14,
-    backgroundColor: '#181716',
+    backgroundColor: '#1C1D22',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.06)',
   },
   turnCardUser: {
-    backgroundColor: 'rgba(200, 90, 50, 0.08)',
-    borderColor: 'rgba(200, 90, 50, 0.25)',
+    backgroundColor: 'rgba(240, 173, 150, 0.08)',
+    borderColor: 'rgba(240, 173, 150, 0.25)',
   },
   turnHeader: {
     flexDirection: 'row',
@@ -181,7 +184,7 @@ export const styles = StyleSheet.create({
     letterSpacing: 0.3,
   },
   turnInteracted: {
-    fontSize: 10,
+    fontSize: 12,
     color: Colors.textMuted,
     fontStyle: 'italic',
   },
@@ -207,6 +210,7 @@ export const styles = StyleSheet.create({
     marginBottom: 16,
   },
   sparkChip: {
+    minHeight: 44,
     paddingVertical: 8,
     paddingHorizontal: 12,
     borderRadius: 10,
@@ -225,7 +229,7 @@ export const styles = StyleSheet.create({
     gap: 8,
     paddingHorizontal: Spacing.md,
     paddingVertical: 12,
-    backgroundColor: '#161514',
+    backgroundColor: '#101114',
     borderTopWidth: 1,
     borderTopColor: 'rgba(255, 255, 255, 0.08)',
   },
@@ -239,8 +243,8 @@ export const styles = StyleSheet.create({
     fontSize: 13,
   },
   sendBtn: {
-    width: 40,
-    height: 40,
+    width: 44,
+    height: 44,
     borderRadius: 20,
     backgroundColor: Colors.terracotta,
     alignItems: 'center',

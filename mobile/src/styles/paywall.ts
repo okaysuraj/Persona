@@ -5,7 +5,7 @@ import { Colors, BorderRadius, Spacing } from '../constants/theme';
 export const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#121211',
+    backgroundColor: '#101114',
   },
   safeArea: {
     flex: 1,
@@ -19,16 +19,16 @@ export const styles = StyleSheet.create({
     paddingBottom: Spacing.xs,
   },
   closeBtn: {
-    width: 36,
-    height: 36,
+    width: 44,
+    height: 44,
     borderRadius: 18,
     backgroundColor: 'rgba(255, 255, 255, 0.05)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   headerTitle: {
-    fontSize: 11,
-    letterSpacing: 1.6,
+    fontSize: 12,
+    letterSpacing: 0.4,
     color: Colors.textMuted,
     fontWeight: '700',
   },
@@ -54,15 +54,15 @@ export const styles = StyleSheet.create({
     marginBottom: 10,
   },
   badgeText: {
-    fontSize: 9,
-    letterSpacing: 1.4,
+    fontSize: 12,
+    letterSpacing: 0.4,
     color: Colors.terracotta,
     fontWeight: '700',
   },
   heroTitle: {
-    fontSize: 26,
+    fontSize: 30,
     fontWeight: '700',
-    color: '#F5F2EC',
+    color: '#F5F5F7',
     textAlign: 'center',
     marginBottom: 8,
   },
@@ -75,7 +75,7 @@ export const styles = StyleSheet.create({
   },
   toggleRow: {
     flexDirection: 'row',
-    backgroundColor: '#1E1D1B',
+    backgroundColor: '#28292F',
     borderRadius: BorderRadius.md,
     padding: 4,
     marginVertical: Spacing.lg,
@@ -83,6 +83,7 @@ export const styles = StyleSheet.create({
     borderColor: 'rgba(255, 255, 255, 0.06)',
   },
   toggleBtn: {
+    minHeight: 44,
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
@@ -100,7 +101,7 @@ export const styles = StyleSheet.create({
     color: Colors.textMuted,
   },
   toggleBtnTextActive: {
-    color: '#F5F2EC',
+    color: '#F5F5F7',
   },
   discountPill: {
     backgroundColor: Colors.terracotta,
@@ -109,9 +110,9 @@ export const styles = StyleSheet.create({
     borderRadius: 4,
   },
   discountText: {
-    fontSize: 9,
+    fontSize: 12,
     fontWeight: '800',
-    color: '#FFFFFF',
+    color: Colors.textDark,
   },
   plansContainer: {
     gap: Spacing.md,
@@ -143,9 +144,9 @@ export const styles = StyleSheet.create({
     borderRadius: 4,
   },
   popularText: {
-    fontSize: 9,
+    fontSize: 12,
     fontWeight: '800',
-    color: '#FFFFFF',
+    color: Colors.textDark,
     letterSpacing: 0.5,
   },
   planHeader: {
@@ -160,10 +161,10 @@ export const styles = StyleSheet.create({
   planName: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#F5F2EC',
+    color: '#F5F5F7',
   },
   planSub: {
-    fontSize: 11,
+    fontSize: 12,
     color: Colors.textMuted,
     marginTop: 2,
   },
@@ -174,10 +175,10 @@ export const styles = StyleSheet.create({
   priceAmount: {
     fontSize: 24,
     fontWeight: '700',
-    color: '#F5F2EC',
+    color: '#F5F5F7',
   },
   pricePer: {
-    fontSize: 11,
+    fontSize: 12,
     color: Colors.textMuted,
     marginLeft: 2,
   },
@@ -202,7 +203,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     shadowColor: Colors.terracotta,
     shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
+    shadowOpacity: 0,
     shadowRadius: 10,
     elevation: 4,
     marginBottom: Spacing.lg,
@@ -213,7 +214,7 @@ export const styles = StyleSheet.create({
     gap: 8,
   },
   actionBtnText: {
-    color: '#FFFFFF',
+    color: Colors.textDark,
     fontSize: 14,
     fontWeight: '700',
     letterSpacing: 0.3,
@@ -226,12 +227,12 @@ export const styles = StyleSheet.create({
     paddingVertical: Spacing.sm,
   },
   footerLinkText: {
-    fontSize: 10,
+    fontSize: 12,
     color: Colors.textMuted,
     textDecorationLine: 'underline',
   },
   footerDot: {
     color: Colors.textMuted,
-    fontSize: 10,
+    fontSize: 12,
   },
 });

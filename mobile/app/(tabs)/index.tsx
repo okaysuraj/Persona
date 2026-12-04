@@ -1,46 +1,84 @@
-import { styles } from '../../src/styles/tabs/index';
 import { useEffect, useState } from 'react';
-import { View, Text, Image, ScrollView, TouchableOpacity, RefreshControl, Modal, TextInput, KeyboardAvoidingView, Platform, Alert } from 'react-native';
-import { useRouter } from 'expo-router';
-import { Feather } from '@expo/vector-icons';
+import {
+  View,
+  Text,
+  Image,
+  ScrollView,
+  TextInput,
+  RefreshControl,
+  Alert,
+  Share,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter, type Href } from 'expo-router';
+import { Feather, Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
-import { Colors, Spacing, Typography } from '../../src/constants/theme';
+import { Colors, Typography } from '../../src/constants/theme';
 import { GlowButton } from '../../src/components/common/GlowButton';
-import { DoubleBezelCard } from '../../src/components/common/DoubleBezelCard';
-import { BrandHeader } from '../../src/components/common/BrandHeader';
-import { IntimacyGauge } from '../../src/components/common/IntimacyGauge';
+import { SpringPressable } from '../../src/components/common/SpringPressable';
+import { Sheet } from '../../src/components/common/Sheet';
 import { useCompanionStore } from '../../src/store/companionStore';
-import type { Persona } from '../../src/types';
+import { useAuthStore } from '../../src/store/authStore';
 import { getAvatarSource } from '../../src/utils/avatar';
 import { api } from '../../src/services/api';
+import type { Persona } from '../../src/types';
+import { styles } from '../../src/styles/tabs/index';
 
-const ARCHETYPE_OPTIONS = [
-  'confidant',
-  'companion',
-  'mentor',
-  'philosopher',
-  'artist',
-  'friend',
-  'soulmate',
-];
+const ACTIVITIES = [
+  {
+    route: '/stories',
+    icon: 'book-open',
+    title: 'Stories',
+    detail: 'Little glimpses into their day',
+    color: '#E9C17D',
+  },
+  {
+    route: '/together',
+    icon: 'moon',
+    title: 'Together',
+    detail: 'Share an unhurried moment',
+    color: '#AAA6DE',
+  },
+  {
+    route: '/letters',
+    icon: 'mail',
+    title: 'Letters',
+    detail: 'Something worth holding onto',
+    color: '#F0AD96',
+  },
+  {
+    route: '/lounge',
+    icon: 'coffee',
+    title: 'Lounge',
+    detail: 'Pull up a chair and talk',
+    color: '#D3B391',
+  },
+  {
+    route: '/cbt',
+    icon: 'sun',
+    title: 'Reflect',
+    detail: 'Make a little room for yourself',
+    color: '#79C7A2',
+  },
+  {
+    route: '/lifesim',
+    icon: 'clock',
+    title: 'Their day',
+    detail: 'See what your companion is up to',
+    color: '#93B5D9',
+  },
+  {
+    route: '/telemetry',
+    icon: 'activity',
+    title: 'App status',
+    detail: 'Service activity and diagnostics',
+    color: '#B3B3C1',
+  },
+] as const;
 
-export default function MobileLandingScreen() {
+export default function CompanionsScreen() {
   const router = useRouter();
-  const [isRefreshing, setIsRefreshing] = useState(false);
-  const [showCreateModal, setShowCreateModal] = useState(false);
-  const [showImportModal, setShowImportModal] = useState(false);
-  const [importJsonText, setImportJsonText] = useState('');
-  const [isImporting, setIsImporting] = useState(false);
-
-  // Form state for Craft Persona
-  const [name, setName] = useState('');
-  const [archetype, setArchetype] = useState('confidant');
-  const [gender] = useState('female');
-  const [tagline, setTagline] = useState('');
-  const [backstory, setBackstory] = useState('');
-  const [accentQuote, setAccentQuote] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
   const {
     personas,
     activePersona,
@@ -48,598 +86,540 @@ export default function MobileLandingScreen() {
     fetchPersonas,
     setActivePersona,
   } = useCompanionStore();
-
+  const user = useAuthStore((state) => state.user);
+  const [refreshing, setRefreshing] = useState(false);
+  const [query, setQuery] = useState('');
+  const [menu, setMenu] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [importVisible, setImportVisible] = useState(false);
+  const [json, setJson] = useState('');
+  const [importError, setImportError] = useState('');
   useEffect(() => {
-    fetchPersonas();
-  }, []);
-
-  const handleRefresh = async () => {
-    setIsRefreshing(true);
-    await fetchPersonas();
-    setIsRefreshing(false);
+    void fetchPersonas();
+  }, [fetchPersonas]);
+  const current = activePersona || personas[0];
+  const filtered = personas.filter((persona) =>
+    `${persona.name} ${persona.archetype} ${persona.tagline}`
+      .toLowerCase()
+      .includes(query.toLowerCase()),
+  );
+  const openChat = (persona: Persona) => {
+    if (persona.id !== activePersona?.id) void setActivePersona(persona);
+    router.navigate('/(tabs)/chat');
   };
-
-  const handleSelectAndChat = async (p: Persona) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    await setActivePersona(p);
-    router.push('/(tabs)/chat');
+  const navigate = (route: Href) => {
+    setMenu(false);
+    router.push(route);
   };
-
-  const handleStartCall = async (p: Persona) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    await setActivePersona(p);
-    router.push(`/call/${p.id}`);
-  };
-
-  const handleCreateSubmit = async () => {
-    if (!name.trim() || !backstory.trim()) {
-      return;
-    }
-    setIsSubmitting(true);
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-
-    const newPersona: Persona = {
-      id: `custom-${Date.now()}`,
-      name: name.trim(),
-      gender,
-      archetype,
-      tagline: tagline.trim() || 'A personal companion for thoughtful reflection.',
-      accent_quote: accentQuote.trim() || 'Presence is the greatest gift one can offer.',
-      system_prompt: `You are ${name.trim()}, a thoughtful ${archetype}. Respond with gentle sincerity and warmth.`,
-      backstory: backstory.trim(),
-      avatar_url: '/avatars/maya.jpg',
-      voice_id: 'warm_whisper_female',
-      speech_style: { warmth: 0.9, cadence: 'contemplative' },
-    };
-
-    await setActivePersona(newPersona);
-    useCompanionStore.setState((state) => ({
-      personas: [newPersona, ...state.personas],
-    }));
-
-    setName('');
-    setTagline('');
-    setBackstory('');
-    setAccentQuote('');
-    setIsSubmitting(false);
-    setShowCreateModal(false);
-  };
-
-  const handleImportCard = async () => {
-    if (!importJsonText.trim()) return;
-    setIsImporting(true);
+  const refresh = async () => {
+    setRefreshing(true);
     try {
-      const parsed = JSON.parse(importJsonText.trim());
-      const created = await api.importCharacterCard(parsed);
       await fetchPersonas();
-      await setActivePersona(created);
-      setShowImportModal(false);
-      setImportJsonText('');
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      Alert.alert('Success', `Companion ${created.name} imported from Character Card V2!`);
-    } catch (err: any) {
-      Alert.alert('Import Error', err.message || 'Invalid Character Card JSON format');
     } finally {
-      setIsImporting(false);
+      setRefreshing(false);
     }
   };
-
-  const handleExportCard = async (p: Persona) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+  const importCard = async () => {
+    if (!json.trim()) return;
+    setImporting(true);
+    setImportError('');
     try {
-      const card = await api.exportCharacterCard(p.id);
-      Alert.alert(
-        'Character Card V2 Spec',
-        `Successfully generated Character Card V2 for ${p.name} (${card.spec}). Ready to export to Tavern or Character.ai.`
+      const card = await api.importCharacterCard(JSON.parse(json));
+      await fetchPersonas();
+      void setActivePersona(card);
+      setImportVisible(false);
+      setJson('');
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    } catch (error) {
+      setImportError(
+        error instanceof Error
+          ? error.message
+          : 'Check your character card and try again.',
       );
-    } catch (err: any) {
-      Alert.alert('Export Error', err.message || 'Failed to export character card');
+    } finally {
+      setImporting(false);
     }
   };
-
-  const currentHeroPersona = activePersona || personas[0];
+  const exportCard = async () => {
+    if (!current) return;
+    try {
+      await Share.share({
+        title: current.name,
+        message: JSON.stringify(
+          await api.exportCharacterCard(current.id),
+          null,
+          2,
+        ),
+      });
+    } catch (error) {
+      Alert.alert(
+        'Could not share companion',
+        error instanceof Error ? error.message : 'Please try again.',
+      );
+    }
+  };
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
       <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
         refreshControl={
           <RefreshControl
-            refreshing={isRefreshing}
-            onRefresh={handleRefresh}
-            tintColor={Colors.terracotta}
+            refreshing={refreshing}
+            onRefresh={refresh}
+            tintColor={Colors.primary}
           />
         }
       >
-        {/* Floating Brand Header */}
-        <BrandHeader
-          showSubtitle={false}
-          rightAction={
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <TouchableOpacity
-                activeOpacity={0.75}
-                onPress={() => {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                  router.push('/paywall' as any);
-                }}
-                style={[
-                  styles.headerNewBtn,
-                  {
-                    backgroundColor: 'rgba(200, 90, 50, 0.12)',
-                    borderColor: 'rgba(200, 90, 50, 0.35)',
-                  },
-                ]}
-              >
-                <Feather name="award" size={12} color={Colors.terracotta} />
-                <Text
-                  style={[
-                    styles.headerNewBtnText,
-                    { color: Colors.terracotta, fontWeight: '700' },
-                  ]}
-                >
-                  Plus
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                activeOpacity={0.75}
-                onPress={() => router.push('/stories' as any)}
-                style={styles.headerNewBtn}
-              >
-                <Feather name="book-open" size={12} color="#FBBF24" />
-                <Text style={styles.headerNewBtnText}>Stories</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                activeOpacity={0.75}
-                onPress={() => router.push('/lounge' as any)}
-                style={styles.headerNewBtn}
-              >
-                <Feather name="coffee" size={12} color="#F59E0B" />
-                <Text style={styles.headerNewBtnText}>Lounge</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                activeOpacity={0.75}
-                onPress={() => router.push('/cbt' as any)}
-                style={styles.headerNewBtn}
-              >
-                <Feather name="shield" size={12} color="#38BDF8" />
-                <Text style={styles.headerNewBtnText}>Reflect</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                activeOpacity={0.75}
-                onPress={() => router.push('/lifesim' as any)}
-                style={styles.headerNewBtn}
-              >
-                <Feather name="clock" size={12} color="#10B981" />
-                <Text style={styles.headerNewBtnText}>Life</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                activeOpacity={0.75}
-                onPress={() => router.push('/together' as any)}
-                style={styles.headerNewBtn}
-              >
-                <Feather name="moon" size={12} color="#818CF8" />
-                <Text style={styles.headerNewBtnText}>Together</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                activeOpacity={0.75}
-                onPress={() => router.push('/letters' as any)}
-                style={styles.headerNewBtn}
-              >
-                <Feather name="mail" size={12} color="#F59E0B" />
-                <Text style={styles.headerNewBtnText}>Letters</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                activeOpacity={0.75}
-                onPress={() => router.push('/telemetry' as any)}
-                style={styles.headerNewBtn}
-              >
-                <Feather name="activity" size={12} color="#34D399" />
-                <Text style={styles.headerNewBtnText}>Ops</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                activeOpacity={0.75}
-                onPress={() => setShowCreateModal(true)}
-                style={styles.headerNewBtn}
-              >
-                <Feather name="plus" size={13} color={Colors.text} />
-                <Text style={styles.headerNewBtnText}>Craft</Text>
-              </TouchableOpacity>
-            </View>
-          }
-        />
-
-        {/* Editorial Hero Section — Exact Web App Alignment */}
-        <View style={styles.heroSection}>
-          {/* Terracotta Chip Badge */}
-          <View style={styles.heroBadge}>
-            <Feather name="heart" size={12} color={Colors.terracotta} />
-            <Text style={styles.heroBadgeText}>
-              AUTONOMOUS COGNITIVE COMPANIONS
-            </Text>
+        <View style={styles.topBar}>
+          <View style={styles.brand}>
+            <Ionicons
+              accessible={false}
+              aria-hidden
+              name="aperture"
+              size={24}
+              color={Colors.primary}
+            />
+            <Text style={styles.brandName}>persona</Text>
           </View>
-
-          {/* Large Editorial Headline */}
-          <Text style={styles.heroTitle}>
-            Intimacy built on memory & unhurried dialogue.
-          </Text>
-
-          {/* Editorial Subtext */}
-          <Text style={styles.heroSubtitle}>
-            AI partners with continuous inner monologue, dynamic emotional bonds, and absolute privacy agency.
-          </Text>
-
-          {/* Responsive Action CTAs */}
-          <View style={styles.heroActionRow}>
-            <GlowButton
-              title={`Speak with ${currentHeroPersona?.name || 'Maya'}`}
-              onPress={() => currentHeroPersona && handleSelectAndChat(currentHeroPersona)}
-              variant="terracotta"
-              trailingIcon={<Feather name="arrow-right" size={14} color="#FFF" />}
-              style={styles.heroPrimaryBtn}
-            />
-
-            <GlowButton
-              title="Craft Persona"
-              onPress={() => setShowCreateModal(true)}
-              variant="secondary"
-              icon={<Feather name="plus" size={14} color={Colors.text} />}
-              style={styles.heroSecondaryBtn}
-            />
-
-            <GlowButton
-              title="Import V2"
-              onPress={() => setShowImportModal(true)}
-              variant="secondary"
-              icon={<Feather name="download-cloud" size={14} color={Colors.text} />}
-              style={styles.heroSecondaryBtn}
-            />
-          </View>
-        </View>
-
-        {/* Living Stories & Status Bar */}
-        <View style={styles.storiesBarSection}>
-          <View style={styles.storiesBarHeader}>
-            <View style={styles.storiesBarHeaderLeft}>
-              <Feather name="book-open" size={12} color={Colors.terracotta} />
-              <Text style={styles.storiesBarSuper}>COMPANION STORIES & STATUS</Text>
-            </View>
-            <TouchableOpacity
-              activeOpacity={0.7}
-              onPress={() => router.push('/stories' as any)}
+          <View style={styles.topActions}>
+            <SpringPressable
+              style={styles.iconButton}
+              onPress={() => router.push('/persona/create')}
+              accessibilityLabel="Create a companion"
             >
-              <Text style={styles.storiesBarViewAll}>View Stories →</Text>
-            </TouchableOpacity>
+              <Feather
+                accessible={false}
+                aria-hidden
+                name="plus"
+                size={22}
+                color={Colors.text}
+              />
+            </SpringPressable>
+            <SpringPressable
+              style={styles.iconButton}
+              onPress={() => setMenu(true)}
+              accessibilityLabel="Open activities and account"
+            >
+              <Feather
+                accessible={false}
+                aria-hidden
+                name="more-horizontal"
+                size={23}
+                color={Colors.text}
+              />
+            </SpringPressable>
           </View>
-
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.storiesAvatarRow}
-          >
-            {personas.map((p) => (
-              <TouchableOpacity
-                key={p.id}
-                activeOpacity={0.8}
-                onPress={() => router.push('/stories' as any)}
-                style={styles.storyAvatarItem}
-              >
-                <View style={styles.storyAvatarRing}>
-                  <Image
-                    source={getAvatarSource(p.avatar_url)}
-                    style={styles.storyAvatarImg}
-                  />
-                  <View style={styles.storyActiveDot} />
-                </View>
-                <Text style={styles.storyAvatarName} numberOfLines={1}>
-                  {p.name.split(' ')[0]}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
         </View>
-
-        {/* Curated Companion Dossier Section */}
-        <View style={styles.dossierSection}>
-          <View style={styles.dossierHeader}>
-            <Text style={styles.dossierTitle}>Curated Companion Dossier</Text>
-            <Text style={styles.dossierSubtitle}>
-              {personas.length} Distinct Archetypes Available
+        <View style={styles.heading}>
+          <Text style={styles.eyebrow}>
+            {user?.display_name
+              ? `A moment for you, ${user.display_name.split(' ')[0]}`
+              : 'A little space to be yourself'}
+          </Text>
+          <Text accessibilityRole="header" style={styles.title}>
+            Companions
+          </Text>
+        </View>
+        {current && (
+          <View style={styles.featuredCard}>
+            <View style={styles.featuredImageWrap}>
+              <Image
+                source={getAvatarSource(current.avatar_url)}
+                style={styles.featuredImage}
+                resizeMode="cover"
+                accessibilityLabel={`Portrait of ${current.name}`}
+              />
+              <LinearGradient
+                colors={[
+                  'transparent',
+                  'rgba(16,17,20,0.2)',
+                  'rgba(16,17,20,0.94)',
+                ]}
+                style={styles.imageShade}
+              />
+              <View style={styles.resumeBadge}>
+                <View style={styles.smallDot} />
+                <Text style={styles.resumeText}>Your AI companion</Text>
+              </View>
+              <View style={styles.featuredInfo}>
+                <Text style={styles.featuredEyebrow}>
+                  PICK UP WHERE YOU LEFT OFF
+                </Text>
+                <Text style={styles.featuredName}>{current.name}</Text>
+                <Text style={styles.featuredTagline} numberOfLines={2}>
+                  {current.tagline}
+                </Text>
+              </View>
+            </View>
+            <View style={styles.featuredFooter}>
+              <GlowButton
+                title="Let's talk"
+                onPress={() => openChat(current)}
+                icon={
+                  <Ionicons
+                    accessible={false}
+                    aria-hidden
+                    name="chatbubble-outline"
+                    size={18}
+                    color={Colors.textDark}
+                  />
+                }
+                style={{ flex: 1 }}
+              />
+              <SpringPressable
+                style={styles.callButton}
+                onPress={() => router.push(`/call/${current.id}`)}
+                accessibilityLabel={`Start a voice call with ${current.name}`}
+              >
+                <Feather
+                  accessible={false}
+                  aria-hidden
+                  name="phone"
+                  size={21}
+                  color={Colors.primary}
+                />
+              </SpringPressable>
+            </View>
+          </View>
+        )}
+        <View style={styles.sectionHeader}>
+          <Text accessibilityRole="header" style={styles.sectionTitle}>
+            Find your connection
+          </Text>
+          <Text style={styles.count}>{personas.length} companions</Text>
+        </View>
+        <View style={styles.searchBar}>
+          <Feather
+            accessible={false}
+            aria-hidden
+            name="search"
+            size={18}
+            color={Colors.textMuted}
+          />
+          <TextInput
+            value={query}
+            onChangeText={setQuery}
+            placeholder="Search companions"
+            placeholderTextColor={Colors.textMuted}
+            style={styles.searchInput}
+            accessibilityLabel="Search companions"
+            returnKeyType="search"
+          />
+          {!!query && (
+            <SpringPressable
+              onPress={() => setQuery('')}
+              style={styles.clearSearch}
+              accessibilityLabel="Clear search"
+            >
+              <Feather
+                accessible={false}
+                aria-hidden
+                name="x-circle"
+                size={18}
+                color={Colors.textMuted}
+              />
+            </SpringPressable>
+          )}
+        </View>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.companionShelf}
+        >
+          {filtered.map((persona) => (
+            <SpringPressable
+              key={persona.id}
+              onPress={() => openChat(persona)}
+              style={styles.companionCard}
+              accessibilityLabel={`Chat with ${persona.name}, ${persona.archetype}`}
+            >
+              <Image
+                source={getAvatarSource(persona.avatar_url)}
+                style={styles.companionImage}
+              />
+              <LinearGradient
+                colors={['transparent', 'rgba(0,0,0,0.8)']}
+                style={styles.companionShade}
+              />
+              {activePersona?.id === persona.id && (
+                <View style={styles.selectedBadge}>
+                  <Feather
+                    accessible={false}
+                    aria-hidden
+                    name="check"
+                    size={13}
+                    color={Colors.textDark}
+                  />
+                </View>
+              )}
+              <View style={styles.companionInfo}>
+                <Text style={styles.companionName} numberOfLines={1}>
+                  {persona.name.split(' ')[0]}
+                </Text>
+                <Text style={styles.companionRole}>{persona.archetype}</Text>
+              </View>
+            </SpringPressable>
+          ))}
+        </ScrollView>
+        {filtered.length === 0 && (
+          <View style={styles.noResults}>
+            <Feather
+              accessible={false}
+              aria-hidden
+              name="search"
+              size={24}
+              color={Colors.textMuted}
+            />
+            <Text style={styles.noResultsTitle}>No companions found</Text>
+            <Text style={styles.description}>
+              Try another name or personality.
             </Text>
           </View>
-
-          {/* Companions Cards List with Double-Bezel Card Styling */}
-          <View style={styles.cardsList}>
-            {personas.map((persona) => {
-              const rel =
-                relationships[persona.id] || {
-                  persona_id: persona.id,
-                  intimacy_level: 15,
-                  intimacy_xp: 50,
-                  stage: 'Acquaintance',
-                  mood_state: { joy: 0.8, empathy: 0.9, affection: 0.65 },
-                  last_interaction_at: new Date().toISOString(),
-                };
-
-              const isSelected = activePersona?.id === persona.id;
-              const displayQuote =
-                persona.accent_quote ||
-                persona.tagline ||
-                (persona.backstory
-                  ? persona.backstory.slice(0, 95) + '...'
-                  : 'Presence is the greatest gift one can offer.');
-
-              return (
-                <DoubleBezelCard
-                  key={persona.id}
-                  active={isSelected}
-                  onPress={() => handleSelectAndChat(persona)}
-                  style={styles.cardWrapper}
-                  innerStyle={styles.cardInner}
-                >
-                  {/* Top Row: Avatar & Archetype Badge */}
-                  <View style={styles.cardTopRow}>
-                    <View style={styles.avatarWrapper}>
-                      <Image
-                        source={getAvatarSource(persona.avatar_url)}
-                        style={styles.avatarImage}
-                        resizeMode="cover"
-                      />
-                      {/* Active green status badge */}
-                      <View style={styles.avatarOnlineDot} />
-                    </View>
-
-                    <View style={styles.archetypeBadge}>
-                      <Text style={styles.archetypeText}>
-                        {persona.archetype.toUpperCase()}
-                      </Text>
-                    </View>
-                  </View>
-
-                  {/* Character Name & Tagline */}
-                  <View style={styles.cardBody}>
-                    <Text style={styles.personaName}>{persona.name}</Text>
-                    <Text style={styles.personaTagline}>{persona.tagline}</Text>
-                  </View>
-
-                  {/* Editorial Italic Quote */}
-                  <View style={styles.quoteBlock}>
-                    <Text style={styles.quoteMark}>“</Text>
-                    <Text style={styles.quoteText}>{displayQuote}</Text>
-                  </View>
-
-                  {/* Intimacy & Affection Gauge */}
-                  <IntimacyGauge
-                    relationship={rel}
-                    stageName={rel.stage}
-                    intimacyLevel={rel.intimacy_level}
-                    moodState={rel.mood_state}
-                  />
-
-                    {/* Bottom Card Actions */}
-                    <View style={styles.cardActionRow}>
-                      <TouchableOpacity
-                        activeOpacity={0.8}
-                        onPress={() => handleSelectAndChat(persona)}
-                        style={styles.beginSessionBtn}
-                      >
-                        <Text style={styles.beginSessionText}>Begin Session</Text>
-                        <Feather name="arrow-right" size={13} color={Colors.terracotta} />
-                      </TouchableOpacity>
-
-                      <TouchableOpacity
-                        activeOpacity={0.7}
-                        onPress={() => handleExportCard(persona)}
-                        style={styles.voiceIconBtn}
-                        accessibilityLabel="Export Character Card V2"
-                      >
-                        <Feather name="share-2" size={14} color={Colors.textSecondary} />
-                      </TouchableOpacity>
-
-                      <TouchableOpacity
-                        activeOpacity={0.7}
-                        onPress={() => handleStartCall(persona)}
-                        style={styles.voiceIconBtn}
-                      >
-                        <Feather name="phone-call" size={14} color={Colors.textSecondary} />
-                      </TouchableOpacity>
-                    </View>
-                </DoubleBezelCard>
-              );
-            })}
+        )}
+        <SpringPressable
+          style={styles.createRow}
+          onPress={() => router.push('/persona/create')}
+        >
+          <View style={styles.createIcon}>
+            <Feather
+              accessible={false}
+              aria-hidden
+              name="plus"
+              size={22}
+              color={Colors.primary}
+            />
           </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.rowTitle}>Someone of your own</Text>
+            <Text style={styles.description}>
+              Create a companion, your way.
+            </Text>
+          </View>
+          <Feather
+            accessible={false}
+            aria-hidden
+            name="chevron-right"
+            size={19}
+            color={Colors.textMuted}
+          />
+        </SpringPressable>
+        <View style={styles.sectionHeader}>
+          <Text accessibilityRole="header" style={styles.sectionTitle}>
+            More ways to connect
+          </Text>
+          <SpringPressable
+            onPress={() => setMenu(true)}
+            style={styles.textButton}
+          >
+            <Text style={styles.link}>See all</Text>
+          </SpringPressable>
+        </View>
+        <View style={styles.activityGrid}>
+          <SpringPressable
+            onPress={() => router.push('/together')}
+            style={[styles.activityCard, { backgroundColor: '#252431' }]}
+          >
+            <View style={styles.activityTop}>
+              <Feather
+                accessible={false}
+                aria-hidden
+                name="moon"
+                size={24}
+                color="#BCB6EA"
+              />
+              <Feather
+                accessible={false}
+                aria-hidden
+                name="arrow-up-right"
+                size={17}
+                color="#BCB6EA"
+              />
+            </View>
+            <Text style={styles.activityTitle}>Just be together</Text>
+            <Text style={styles.activityDetail}>A quiet moment. Shared.</Text>
+          </SpringPressable>
+          <SpringPressable
+            onPress={() => router.push('/letters')}
+            style={[styles.activityCard, { backgroundColor: '#2B2422' }]}
+          >
+            <View style={styles.activityTop}>
+              <Feather
+                accessible={false}
+                aria-hidden
+                name="mail"
+                size={24}
+                color={Colors.primary}
+              />
+              <Feather
+                accessible={false}
+                aria-hidden
+                name="arrow-up-right"
+                size={17}
+                color={Colors.primary}
+              />
+            </View>
+            <Text style={styles.activityTitle}>Words to keep</Text>
+            <Text style={styles.activityDetail}>
+              Letters with a little heart.
+            </Text>
+          </SpringPressable>
+        </View>
+        <View style={styles.quietFooter}>
+          <Feather
+            accessible={false}
+            aria-hidden
+            name="heart"
+            size={13}
+            color={Colors.textMuted}
+          />
+          <Text style={styles.footerText}>
+            A connection that grows at your pace.
+          </Text>
         </View>
       </ScrollView>
-
-      {/* Craft Persona Modal — Clean Editorial Form */}
-      <Modal
-        visible={showCreateModal}
-        animationType="slide"
-        transparent={true}
-        onRequestClose={() => setShowCreateModal(false)}
+      <Sheet
+        visible={menu}
+        onClose={() => setMenu(false)}
+        onReopen={() => setMenu(true)}
+        title="Your space"
+        subtitle="A few more ways to spend time together."
       >
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={styles.modalOverlay}
-        >
-          <View style={styles.modalContainer}>
-            <View style={styles.modalHeader}>
-              <View>
-                <Text style={styles.modalSuperTitle}>CHARACTER ORIGIN</Text>
-                <Text style={styles.modalTitle}>Craft Companion</Text>
-              </View>
-              <TouchableOpacity
-                onPress={() => setShowCreateModal(false)}
-                style={styles.modalCloseBtn}
-              >
-                <Feather name="x" size={18} color={Colors.textSecondary} />
-              </TouchableOpacity>
-            </View>
-
-            <ScrollView
-              style={styles.modalScroll}
-              showsVerticalScrollIndicator={false}
+        <View style={styles.menuGroup}>
+          {ACTIVITIES.map((item, index) => (
+            <SpringPressable
+              key={item.route}
+              style={[styles.menuRow, index > 0 && styles.menuDivider]}
+              onPress={() => navigate(item.route)}
             >
-              {/* Name */}
-              <Text style={styles.inputLabel}>COMPANION NAME</Text>
-              <TextInput
-                placeholder="e.g. Seraphina, Soren, Maya"
-                placeholderTextColor={Colors.textMuted}
-                value={name}
-                onChangeText={setName}
-                style={styles.inputField}
-              />
-
-              {/* Archetype Chips */}
-              <Text style={styles.inputLabel}>ARCHETYPE ESSENCE</Text>
-              <View style={styles.archetypeChipsRow}>
-                {ARCHETYPE_OPTIONS.map((item) => {
-                  const isSelected = archetype === item;
-                  return (
-                    <TouchableOpacity
-                      key={item}
-                      onPress={() => {
-                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                        setArchetype(item);
-                      }}
-                      style={[
-                        styles.archetypeChip,
-                        isSelected && styles.archetypeChipActive,
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          styles.archetypeChipText,
-                          isSelected && styles.archetypeChipTextActive,
-                        ]}
-                      >
-                        {item.toUpperCase()}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-
-              {/* Tagline */}
-              <Text style={styles.inputLabel}>SHORT TAGLINE</Text>
-              <TextInput
-                placeholder="A quiet essayist who listens to the spaces between words..."
-                placeholderTextColor={Colors.textMuted}
-                value={tagline}
-                onChangeText={setTagline}
-                style={styles.inputField}
-              />
-
-              {/* Accent Quote */}
-              <Text style={styles.inputLabel}>ACCENT QUOTE</Text>
-              <TextInput
-                placeholder="Presence is the greatest gift one can offer."
-                placeholderTextColor={Colors.textMuted}
-                value={accentQuote}
-                onChangeText={setAccentQuote}
-                style={styles.inputField}
-              />
-
-              {/* Backstory */}
-              <Text style={styles.inputLabel}>BACKSTORY & PERSONALITY</Text>
-              <TextInput
-                placeholder="Describe their history, perspectives, quirks, and conversation style..."
-                placeholderTextColor={Colors.textMuted}
-                value={backstory}
-                onChangeText={setBackstory}
-                multiline
-                numberOfLines={3}
-                style={[styles.inputField, { height: 80, textAlignVertical: 'top' }]}
-              />
-
-              {/* Submit CTA */}
-              <View style={styles.modalSubmitWrapper}>
-                <GlowButton
-                  title="Bring Companion to Life"
-                  onPress={handleCreateSubmit}
-                  loading={isSubmitting}
-                  variant="terracotta"
-                  style={styles.modalSubmitBtn}
-                />
-              </View>
-            </ScrollView>
-          </View>
-        </KeyboardAvoidingView>
-      </Modal>
-
-      {/* Import Character Card V2 Modal */}
-      <Modal
-        visible={showImportModal}
-        animationType="slide"
-        transparent={true}
-        onRequestClose={() => setShowImportModal(false)}
-      >
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={styles.modalOverlay}
-        >
-          <View style={styles.modalContainer}>
-            <View style={styles.modalHeader}>
-              <View>
-                <Text style={styles.modalSuperTitle}>UNIVERSAL CHARACTER SPEC</Text>
-                <Text style={styles.modalTitle}>Import Card (V2)</Text>
-              </View>
-              <TouchableOpacity
-                onPress={() => setShowImportModal(false)}
-                style={styles.modalCloseBtn}
-              >
-                <Feather name="x" size={18} color={Colors.textSecondary} />
-              </TouchableOpacity>
-            </View>
-
-            <ScrollView
-              showsVerticalScrollIndicator={false}
-              contentContainerStyle={{ paddingBottom: Spacing.xl }}
-            >
-              <Text style={{ color: Colors.textSecondary, fontSize: 12, marginBottom: 12, lineHeight: 18 }}>
-                Paste Tavern, Character.ai, or Pygmalion Character Card V2 JSON specification below:
-              </Text>
-
-              <TextInput
-                placeholder={`{\n  "spec": "chara_card_v2",\n  "spec_version": "2.0",\n  "data": {\n    "name": "Companion",\n    "description": "..."\n  }\n}`}
-                placeholderTextColor={Colors.textMuted}
-                value={importJsonText}
-                onChangeText={setImportJsonText}
-                multiline
-                numberOfLines={8}
+              <View
                 style={[
-                  styles.inputField,
-                  {
-                    height: 160,
-                    textAlignVertical: 'top',
-                    fontFamily: Typography.fontFamily.mono,
-                    fontSize: 11,
-                  },
+                  styles.menuIcon,
+                  { backgroundColor: `${item.color}18` },
                 ]}
-              />
-
-              <View style={styles.modalSubmitWrapper}>
-                <GlowButton
-                  title={isImporting ? 'Importing Card...' : 'Import Companion'}
-                  onPress={handleImportCard}
-                  loading={isImporting}
-                  variant="terracotta"
-                  style={styles.modalSubmitBtn}
+              >
+                <Feather
+                  accessible={false}
+                  aria-hidden
+                  name={item.icon}
+                  size={20}
+                  color={item.color}
                 />
               </View>
-            </ScrollView>
-          </View>
-        </KeyboardAvoidingView>
-      </Modal>
-    </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.rowTitle}>{item.title}</Text>
+                <Text style={styles.menuDetail}>{item.detail}</Text>
+              </View>
+              <Feather
+                accessible={false}
+                aria-hidden
+                name="chevron-right"
+                size={17}
+                color={Colors.textMuted}
+              />
+            </SpringPressable>
+          ))}
+        </View>
+        <View style={styles.menuGroup}>
+          <SpringPressable
+            style={styles.menuRow}
+            onPress={() => navigate('/paywall')}
+          >
+            <Feather
+              accessible={false}
+              aria-hidden
+              name="star"
+              size={20}
+              color={Colors.primary}
+            />
+            <Text style={[styles.rowTitle, { flex: 1 }]}>
+              Explore Persona Plus
+            </Text>
+            <Feather
+              accessible={false}
+              aria-hidden
+              name="chevron-right"
+              size={17}
+              color={Colors.textMuted}
+            />
+          </SpringPressable>
+          <SpringPressable
+            style={[styles.menuRow, styles.menuDivider]}
+            onPress={() => {
+              setMenu(false);
+              setImportVisible(true);
+            }}
+          >
+            <Feather
+              accessible={false}
+              aria-hidden
+              name="download"
+              size={20}
+              color={Colors.textSecondary}
+            />
+            <Text style={styles.rowTitle}>Import a companion</Text>
+          </SpringPressable>
+          {current && (
+            <SpringPressable
+              style={[styles.menuRow, styles.menuDivider]}
+              onPress={() => {
+                setMenu(false);
+                void exportCard();
+              }}
+            >
+              <Feather
+                accessible={false}
+                aria-hidden
+                name="share"
+                size={20}
+                color={Colors.textSecondary}
+              />
+              <Text style={styles.rowTitle}>
+                Share {current.name.split(' ')[0]}
+              </Text>
+            </SpringPressable>
+          )}
+        </View>
+        {current && relationships[current.id] && (
+          <Text style={styles.description}>
+            Your connection with {current.name.split(' ')[0]}:{' '}
+            {relationships[current.id].stage}
+          </Text>
+        )}
+      </Sheet>
+      <Sheet
+        visible={importVisible}
+        onClose={() => setImportVisible(false)}
+        onReopen={() => setImportVisible(true)}
+        title="Import a companion"
+        subtitle="Paste a Character Card V2 to bring a familiar companion with you."
+      >
+        <TextInput
+          accessibilityLabel="Character Card JSON"
+          value={json}
+          onChangeText={setJson}
+          multiline
+          placeholder="Paste your character card JSON here"
+          placeholderTextColor={Colors.textMuted}
+          style={[
+            styles.importInput,
+            { fontFamily: Typography.fontFamily.mono },
+          ]}
+        />
+        {!!importError && (
+          <Text accessibilityRole="alert" style={{ color: Colors.danger }}>
+            {importError}
+          </Text>
+        )}
+        <GlowButton
+          title="Import companion"
+          onPress={importCard}
+          loading={importing}
+          disabled={!json.trim()}
+        />
+      </Sheet>
+    </SafeAreaView>
   );
 }

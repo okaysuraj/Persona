@@ -1,5 +1,13 @@
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, SafeAreaView, ActivityIndicator } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  ActivityIndicator,
+} from 'react-native';
 import { useRouter } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
@@ -33,9 +41,18 @@ export default function TelemetryScreen() {
         },
         llm_telemetry: {
           performance: { avg_latency_ms: 385.2, p95_latency_ms: 540.0 },
-          financials: { estimated_llm_cost_usd: 1.84, cost_per_100_turns_usd: 0.059 },
-          multimodal_usage: { photos_generated: 412, voice_seconds_streamed: 8420.5 },
-          safety_compliance: { crisis_interventions_count: 2, status: 'active_988_guardrail' },
+          financials: {
+            estimated_llm_cost_usd: 1.84,
+            cost_per_100_turns_usd: 0.059,
+          },
+          multimodal_usage: {
+            photos_generated: 412,
+            voice_seconds_streamed: 8420.5,
+          },
+          safety_compliance: {
+            crisis_interventions_count: 2,
+            status: 'active_988_guardrail',
+          },
         },
       });
     } finally {
@@ -86,7 +103,9 @@ export default function TelemetryScreen() {
               <Text style={styles.kpiValue}>
                 ${data?.business?.mrr_usd?.toLocaleString()}
               </Text>
-              <Text style={styles.kpiSub}>${data?.business?.arr_usd?.toLocaleString()} ARR</Text>
+              <Text style={styles.kpiSub}>
+                ${data?.business?.arr_usd?.toLocaleString()} ARR
+              </Text>
             </View>
 
             <View style={styles.kpiCard}>
@@ -97,7 +116,9 @@ export default function TelemetryScreen() {
               <Text style={styles.kpiValue}>
                 {data?.business?.paying_subscribers}
               </Text>
-              <Text style={styles.kpiSub}>{data?.business?.conversion_rate_pct}% conversion</Text>
+              <Text style={styles.kpiSub}>
+                {data?.business?.conversion_rate_pct}% conversion
+              </Text>
             </View>
 
             <View style={styles.kpiCard}>
@@ -108,7 +129,9 @@ export default function TelemetryScreen() {
               <Text style={styles.kpiValue}>
                 {data?.llm_telemetry?.performance?.avg_latency_ms} ms
               </Text>
-              <Text style={styles.kpiSub}>P95: {data?.llm_telemetry?.performance?.p95_latency_ms} ms</Text>
+              <Text style={styles.kpiSub}>
+                P95: {data?.llm_telemetry?.performance?.p95_latency_ms} ms
+              </Text>
             </View>
 
             <View style={styles.kpiCard}>
@@ -128,7 +151,9 @@ export default function TelemetryScreen() {
             <Text style={styles.sectionTitle}>Subscriber Distribution</Text>
             <View style={styles.tierRow}>
               <Text style={styles.tierName}>Free Plan</Text>
-              <Text style={styles.tierCount}>{data?.business?.tier_breakdown?.free} users</Text>
+              <Text style={styles.tierCount}>
+                {data?.business?.tier_breakdown?.free} users
+              </Text>
             </View>
             <View style={styles.progressBar}>
               <View
@@ -143,10 +168,17 @@ export default function TelemetryScreen() {
             </View>
 
             <View style={[styles.tierRow, { marginTop: 12 }]}>
-              <Text style={[styles.tierName, { color: Colors.terracotta, fontWeight: '700' }]}>
+              <Text
+                style={[
+                  styles.tierName,
+                  { color: Colors.terracotta, fontWeight: '700' },
+                ]}
+              >
                 Persona Plus ($14.99/mo)
               </Text>
-              <Text style={styles.tierCount}>{data?.business?.tier_breakdown?.plus} active</Text>
+              <Text style={styles.tierCount}>
+                {data?.business?.tier_breakdown?.plus} active
+              </Text>
             </View>
             <View style={styles.progressBar}>
               <View
@@ -161,10 +193,17 @@ export default function TelemetryScreen() {
             </View>
 
             <View style={[styles.tierRow, { marginTop: 12 }]}>
-              <Text style={[styles.tierName, { color: '#FBBF24', fontWeight: '700' }]}>
+              <Text
+                style={[
+                  styles.tierName,
+                  { color: '#FBBF24', fontWeight: '700' },
+                ]}
+              >
                 Persona VIP ($29.99/mo)
               </Text>
-              <Text style={styles.tierCount}>{data?.business?.tier_breakdown?.vip} active</Text>
+              <Text style={styles.tierCount}>
+                {data?.business?.tier_breakdown?.vip} active
+              </Text>
             </View>
             <View style={styles.progressBar}>
               <View
@@ -183,14 +222,21 @@ export default function TelemetryScreen() {
           <View style={styles.safetyCard}>
             <View style={styles.safetyHeader}>
               <Feather name="shield" size={16} color="#34D399" />
-              <Text style={styles.safetyTitle}>App Store Safety & 988 Suicide Guardrail</Text>
+              <Text style={styles.safetyTitle}>
+                App Store Safety & 988 Suicide Guardrail
+              </Text>
             </View>
             <Text style={styles.safetyDesc}>
-              Pre-check node active on every incoming cycle. Immediate redirection to 988 Suicide & Crisis Lifeline with one-tap dialing.
+              Pre-check node active on every incoming cycle. Immediate
+              redirection to 988 Suicide & Crisis Lifeline with one-tap dialing.
             </Text>
             <View style={styles.safetyStats}>
               <Text style={styles.safetyStatText}>
-                {data?.llm_telemetry?.safety_compliance?.crisis_interventions_count} interventions handled safely
+                {
+                  data?.llm_telemetry?.safety_compliance
+                    ?.crisis_interventions_count
+                }{' '}
+                interventions handled safely
               </Text>
             </View>
           </View>
@@ -203,7 +249,7 @@ export default function TelemetryScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#121211',
+    backgroundColor: '#101114',
   },
   header: {
     flexDirection: 'row',
@@ -231,19 +277,19 @@ const styles = StyleSheet.create({
     backgroundColor: '#34D399',
   },
   superTitle: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '700',
     color: '#34D399',
-    letterSpacing: 1.2,
+    letterSpacing: 0.4,
   },
   title: {
     fontSize: 20,
     fontWeight: '700',
-    color: '#FAF8F5',
+    color: '#F5F5F7',
   },
   closeBtn: {
-    width: 36,
-    height: 36,
+    width: 44,
+    height: 44,
     borderRadius: 18,
     backgroundColor: 'rgba(255, 255, 255, 0.08)',
     alignItems: 'center',
@@ -257,7 +303,7 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     fontSize: 12,
-    color: '#A8A298',
+    color: '#B0B0BB',
     fontFamily: 'monospace',
   },
   scrollContent: {
@@ -272,7 +318,7 @@ const styles = StyleSheet.create({
   },
   kpiCard: {
     width: '48%',
-    backgroundColor: '#181716',
+    backgroundColor: '#1C1D22',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.08)',
     borderRadius: 16,
@@ -285,24 +331,24 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   kpiLabel: {
-    fontSize: 9,
+    fontSize: 12,
     fontWeight: '700',
-    color: '#A8A298',
+    color: '#B0B0BB',
     letterSpacing: 0.8,
   },
   kpiValue: {
     fontSize: 19,
     fontWeight: '700',
-    color: '#FAF8F5',
+    color: '#F5F5F7',
   },
   kpiSub: {
-    fontSize: 10,
+    fontSize: 12,
     color: '#34D399',
     marginTop: 3,
     fontWeight: '500',
   },
   sectionCard: {
-    backgroundColor: '#181716',
+    backgroundColor: '#1C1D22',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.08)',
     borderRadius: 18,
@@ -311,9 +357,9 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#A8A298',
+    color: '#B0B0BB',
     textTransform: 'uppercase',
-    letterSpacing: 1.0,
+    letterSpacing: 0.4,
     marginBottom: 12,
   },
   tierRow: {
@@ -323,11 +369,11 @@ const styles = StyleSheet.create({
   },
   tierName: {
     fontSize: 12,
-    color: '#FAF8F5',
+    color: '#F5F5F7',
   },
   tierCount: {
     fontSize: 12,
-    color: '#A8A298',
+    color: '#B0B0BB',
   },
   progressBar: {
     width: '100%',
@@ -372,7 +418,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   safetyStatText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
     color: '#34D399',
   },

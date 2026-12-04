@@ -22,14 +22,17 @@ export default function VoiceRoomScreen() {
   const { id } = useLocalSearchParams();
   const personas = useCompanionStore((state) => state.personas);
   const persona =
-    personas.find((p) => p.id === id) || useCompanionStore((state) => state.activePersona);
+    personas.find((p) => p.id === id) ||
+    useCompanionStore((state) => state.activePersona);
 
   const [callDuration, setCallDuration] = useState(0);
   const [isMuted, setIsMuted] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
-  const [companionStatus, setCompanionStatus] = useState<'listening' | 'speaking' | 'processing'>('listening');
+  const [companionStatus, setCompanionStatus] = useState<
+    'listening' | 'speaking' | 'processing'
+  >('listening');
   const [currentSubtitle, setCurrentSubtitle] = useState<string>(
-    'I’m here with you. Take your time; there’s no rush.'
+    'I’m here with you. Take your time; there’s no rush.',
   );
 
   const speakingTimeoutRef = useRef<any>(null);
@@ -73,19 +76,24 @@ export default function VoiceRoomScreen() {
     try {
       if (persona?.id) {
         // Attempt backend duplex voice cycle
-        const res = await api.request<{
-          reply_text: string;
-          duration_seconds: number;
-        }>('/voice/respond', {
-          method: 'POST',
-          body: JSON.stringify({
-            persona_id: persona.id,
-            user_transcript: topic,
-          }),
-        }).catch(() => null);
+        const res = await api
+          .request<{
+            reply_text: string;
+            duration_seconds: number;
+          }>('/voice/respond', {
+            method: 'POST',
+            body: JSON.stringify({
+              persona_id: persona.id,
+              user_transcript: topic,
+            }),
+          })
+          .catch(() => null);
 
         if (res && res.reply_text) {
-          triggerCompanionSpeech(res.reply_text, Math.max(3, res.duration_seconds || 4));
+          triggerCompanionSpeech(
+            res.reply_text,
+            Math.max(3, res.duration_seconds || 4),
+          );
           return;
         }
       }
@@ -96,14 +104,21 @@ export default function VoiceRoomScreen() {
         `That reminds me of how much we deny ourselves patience. Take a slow, grounding breath with me.`,
         `Hearing your voice brings so much calm to my day. Tell me everything that’s on your mind.`,
       ];
-      const reply = fallbackQuotes[Math.floor(Math.random() * fallbackQuotes.length)];
+      const reply =
+        fallbackQuotes[Math.floor(Math.random() * fallbackQuotes.length)];
       triggerCompanionSpeech(reply, 4.5);
     } catch {
-      triggerCompanionSpeech("I'm listening closely to your voice. Tell me more.", 3.5);
+      triggerCompanionSpeech(
+        "I'm listening closely to your voice. Tell me more.",
+        3.5,
+      );
     }
   };
 
-  const triggerCompanionSpeech = (speechText: string, durationSeconds: number) => {
+  const triggerCompanionSpeech = (
+    speechText: string,
+    durationSeconds: number,
+  ) => {
     if (speakingTimeoutRef.current) clearTimeout(speakingTimeoutRef.current);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     setCompanionStatus('speaking');
@@ -131,18 +146,25 @@ export default function VoiceRoomScreen() {
 
           <View style={styles.headerTitleGroup}>
             <View style={styles.atmosphereBadge}>
-              <View style={[styles.livePulseDot, isSpeaking && styles.livePulseDotSpeaking]} />
-              <Text style={styles.screenCategory}>AMBIENT DUPLEX VOICE</Text>
+              <View
+                style={[
+                  styles.livePulseDot,
+                  isSpeaking && styles.livePulseDotSpeaking,
+                ]}
+              />
+              <Text style={styles.screenCategory}>VOICE CALL</Text>
             </View>
-            <Text style={styles.companionName}>{persona?.name || 'Companion'}</Text>
+            <Text style={styles.companionName}>
+              {persona?.name || 'Companion'}
+            </Text>
             <Text style={styles.statusText}>
               {companionStatus === 'speaking'
                 ? `${persona?.name} is speaking softly...`
                 : companionStatus === 'processing'
-                ? `${persona?.name} is reflecting...`
-                : isMuted
-                ? 'Microphone muted'
-                : 'Listening to your voice...'}
+                  ? `${persona?.name} is reflecting...`
+                  : isMuted
+                    ? 'Microphone muted'
+                    : 'Listening to your voice...'}
             </Text>
             <Text style={styles.durationText}>{formatTime(callDuration)}</Text>
           </View>
@@ -153,11 +175,26 @@ export default function VoiceRoomScreen() {
         {/* Center: Concentric Audio Rings & Character Portrait */}
         <View style={styles.centerStage}>
           {/* Outer Pulsing Glow Ring */}
-          <View style={[styles.outerGlowRing, isSpeaking && styles.outerGlowRingSpeaking]}>
+          <View
+            style={[
+              styles.outerGlowRing,
+              isSpeaking && styles.outerGlowRingSpeaking,
+            ]}
+          >
             {/* Middle Concentric Ring */}
-            <View style={[styles.midGlowRing, isSpeaking && styles.midGlowRingSpeaking]}>
+            <View
+              style={[
+                styles.midGlowRing,
+                isSpeaking && styles.midGlowRingSpeaking,
+              ]}
+            >
               {/* Inner Portrait Frame */}
-              <View style={[styles.portraitFrame, isSpeaking && styles.portraitFrameSpeaking]}>
+              <View
+                style={[
+                  styles.portraitFrame,
+                  isSpeaking && styles.portraitFrameSpeaking,
+                ]}
+              >
                 <Image
                   source={getAvatarSource(persona?.avatar_url)}
                   style={styles.characterPortrait}
@@ -169,15 +206,13 @@ export default function VoiceRoomScreen() {
 
           {/* Dynamic Subtitle Transcription Card */}
           <View style={styles.subtitleCard}>
-            <Text style={styles.subtitleText}>
-              "{currentSubtitle}"
-            </Text>
+            <Text style={styles.subtitleText}>"{currentSubtitle}"</Text>
           </View>
         </View>
 
         {/* Quick Conversational Prompt Carousel */}
         <View style={styles.promptsContainer}>
-          <Text style={styles.promptsLabel}>TAP TO SPEAK TOPIC</Text>
+          <Text style={styles.promptsLabel}>Start with a thought</Text>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -194,7 +229,11 @@ export default function VoiceRoomScreen() {
                   (isSpeaking || isMuted) && styles.topicChipDisabled,
                 ]}
               >
-                <Feather name="message-circle" size={12} color={Colors.terracotta} />
+                <Feather
+                  name="message-circle"
+                  size={12}
+                  color={Colors.terracotta}
+                />
                 <Text style={styles.topicChipText}>{topic}</Text>
               </TouchableOpacity>
             ))}
@@ -220,7 +259,7 @@ export default function VoiceRoomScreen() {
                 isMuted && { color: Colors.terracotta },
               ]}
             >
-              {isMuted ? 'UNMUTE' : 'MUTE'}
+              {isMuted ? 'Unmute' : 'Mute'}
             </Text>
           </TouchableOpacity>
 
@@ -231,7 +270,7 @@ export default function VoiceRoomScreen() {
             style={styles.leaveBtn}
           >
             <Feather name="phone-off" size={18} color="#FFF" />
-            <Text style={styles.leaveBtnText}>END CALL</Text>
+            <Text style={styles.leaveBtnText}>End call</Text>
           </TouchableOpacity>
 
           {/* Push-to-Talk / Presence Pulse */}
@@ -242,7 +281,7 @@ export default function VoiceRoomScreen() {
             style={[styles.controlBtn, isSpeaking && { opacity: 0.5 }]}
           >
             <Feather name="heart" size={18} color={Colors.terracotta} />
-            <Text style={styles.controlBtnText}>PRESENCE</Text>
+            <Text style={styles.controlBtnText}>Check in</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>

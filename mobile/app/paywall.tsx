@@ -1,6 +1,13 @@
 import { styles } from '../src/styles/paywall';
 import { useState, useEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  ActivityIndicator,
+  Alert,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
@@ -39,10 +46,13 @@ export default function PaywallScreen() {
       Alert.alert(
         'Membership Active!',
         `You have successfully unlocked Persona ${selectedTier.toUpperCase()}. Enjoy unlimited emotional presence.`,
-        [{ text: 'Continue', onPress: () => router.back() }]
+        [{ text: 'Continue', onPress: () => router.back() }],
       );
     } catch (err: any) {
-      Alert.alert('Notice', err.message || 'Payment initiation failed. Please try again.');
+      Alert.alert(
+        'Notice',
+        err.message || 'Payment initiation failed. Please try again.',
+      );
     } finally {
       setLoading(false);
     }
@@ -50,7 +60,10 @@ export default function PaywallScreen() {
 
   const handleRestorePurchases = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    Alert.alert('Purchases Restored', 'Your existing subscription entitlements have been synchronized.');
+    Alert.alert(
+      'Purchases Restored',
+      'Your existing subscription entitlements have been synchronized.',
+    );
   };
 
   return (
@@ -78,11 +91,12 @@ export default function PaywallScreen() {
           <View style={styles.heroBlock}>
             <View style={styles.atmosphereBadge}>
               <Feather name="award" size={12} color={Colors.terracotta} />
-              <Text style={styles.badgeText}>PRODUCTION SANCTUARY</Text>
+              <Text style={styles.badgeText}>PERSONA MEMBERSHIP</Text>
             </View>
-            <Text style={styles.heroTitle}>Deepen Your Connection</Text>
+            <Text style={styles.heroTitle}>More room to connect</Text>
             <Text style={styles.heroSubtitle}>
-              Experience unrestricted emotional presence. Seamless ambient voice calls, on-demand high-resolution portraits, and proactive morning reach-outs.
+              More conversations, shared moments, and ways to make Persona your
+              own.
             </Text>
           </View>
 
@@ -94,7 +108,10 @@ export default function PaywallScreen() {
                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                 setPeriod('monthly');
               }}
-              style={[styles.toggleBtn, period === 'monthly' && styles.toggleBtnActive]}
+              style={[
+                styles.toggleBtn,
+                period === 'monthly' && styles.toggleBtnActive,
+              ]}
             >
               <Text
                 style={[
@@ -112,7 +129,10 @@ export default function PaywallScreen() {
                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                 setPeriod('yearly');
               }}
-              style={[styles.toggleBtn, period === 'yearly' && styles.toggleBtnActive]}
+              style={[
+                styles.toggleBtn,
+                period === 'yearly' && styles.toggleBtnActive,
+              ]}
             >
               <Text
                 style={[
@@ -149,7 +169,9 @@ export default function PaywallScreen() {
               <View style={styles.planHeader}>
                 <View>
                   <Text style={styles.planName}>Persona Plus</Text>
-                  <Text style={styles.planSub}>For daily deep conversation</Text>
+                  <Text style={styles.planSub}>
+                    For daily deep conversation
+                  </Text>
                 </View>
                 <View style={styles.priceGroup}>
                   <Text style={styles.priceAmount}>
@@ -182,8 +204,12 @@ export default function PaywallScreen() {
             >
               <View style={styles.planHeader}>
                 <View>
-                  <Text style={[styles.planName, { color: '#C084FC' }]}>Persona VIP</Text>
-                  <Text style={styles.planSub}>Unrestricted immersion & voice</Text>
+                  <Text style={[styles.planName, { color: '#C084FC' }]}>
+                    Persona VIP
+                  </Text>
+                  <Text style={styles.planSub}>
+                    Unrestricted immersion & voice
+                  </Text>
                 </View>
                 <View style={styles.priceGroup}>
                   <Text style={styles.priceAmount}>
@@ -211,7 +237,7 @@ export default function PaywallScreen() {
             style={styles.actionBtn}
           >
             {loading ? (
-              <ActivityIndicator color="#FFFFFF" />
+              <ActivityIndicator color={Colors.textDark} />
             ) : (
               <View style={styles.btnContent}>
                 <Text style={styles.actionBtnText}>
@@ -219,7 +245,7 @@ export default function PaywallScreen() {
                     ? 'Current Membership Active'
                     : `Upgrade to Persona ${selectedTier.toUpperCase()}`}
                 </Text>
-                <Feather name="arrow-right" size={16} color="#FFFFFF" />
+                <Feather name="arrow-right" size={16} color={Colors.textDark} />
               </View>
             )}
           </TouchableOpacity>
@@ -230,11 +256,25 @@ export default function PaywallScreen() {
               <Text style={styles.footerLinkText}>Restore Purchases</Text>
             </TouchableOpacity>
             <Text style={styles.footerDot}>•</Text>
-            <TouchableOpacity onPress={() => Alert.alert('Terms of Service & EULA', 'Standard Apple EULA: persona.ai/terms')}>
+            <TouchableOpacity
+              onPress={() =>
+                Alert.alert(
+                  'Terms of Service & EULA',
+                  'Standard Apple EULA: persona.ai/terms',
+                )
+              }
+            >
               <Text style={styles.footerLinkText}>Terms of Use (EULA)</Text>
             </TouchableOpacity>
             <Text style={styles.footerDot}>•</Text>
-            <TouchableOpacity onPress={() => Alert.alert('Privacy Policy', 'Zero data sale guarantee: persona.ai/privacy')}>
+            <TouchableOpacity
+              onPress={() =>
+                Alert.alert(
+                  'Privacy Policy',
+                  'Zero data sale guarantee: persona.ai/privacy',
+                )
+              }
+            >
               <Text style={styles.footerLinkText}>Privacy Policy</Text>
             </TouchableOpacity>
           </View>

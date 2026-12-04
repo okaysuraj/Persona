@@ -1,6 +1,14 @@
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { styles } from '../src/styles/lifesim';
 import { useState, useEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Image } from 'react-native';
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  ActivityIndicator,
+  Image,
+} from 'react-native';
 import { useRouter } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
@@ -28,22 +36,28 @@ export default function MobileLifeSimScreen() {
       setLifeData({
         persona_id: currentPersona.id,
         persona_name: currentPersona.name,
-        local_time_str: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        local_time_str: new Date().toLocaleTimeString([], {
+          hour: '2-digit',
+          minute: '2-digit',
+        }),
         schedule_phase: {
           start_hour: 9,
           end_hour: 18,
-          activity: 'Deep contemplative writing & studying architectural blueprints',
+          activity:
+            'Deep contemplative writing & studying architectural blueprints',
           location: 'Sunlit studio overlooking the courtyard',
           energy: 0.85,
           social_openness: 0.8,
         },
         sensory_environment: {
           lighting: 'Diffused amber window light',
-          ambient_sound: 'Gentle rustle of turning pages and distant afternoon rain',
+          ambient_sound:
+            'Gentle rustle of turning pages and distant afternoon rain',
           temperature: '68°F / 20°C cozy breeze',
           focus_object: 'Antique fountain pen and cold brewed tea',
         },
-        current_thought: 'Reflecting on how small shared moments anchor memory across time.',
+        current_thought:
+          'Reflecting on how small shared moments anchor memory across time.',
       });
     } finally {
       setIsLoading(false);
@@ -55,7 +69,7 @@ export default function MobileLifeSimScreen() {
   }, [currentPersona?.id]);
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       {/* Top Header */}
       <View style={styles.topBar}>
         <TouchableOpacity
@@ -64,7 +78,7 @@ export default function MobileLifeSimScreen() {
           activeOpacity={0.7}
         >
           <Feather name="chevron-left" size={20} color={Colors.text} />
-          <Text style={styles.backBtnText}>Exit Life View</Text>
+          <Text style={styles.backBtnText}>Back</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -75,7 +89,7 @@ export default function MobileLifeSimScreen() {
           style={styles.refreshBtn}
         >
           <Feather name="rotate-cw" size={13} color={Colors.terracotta} />
-          <Text style={styles.refreshText}>Sync Clock</Text>
+          <Text style={styles.refreshText}>Refresh</Text>
         </TouchableOpacity>
       </View>
 
@@ -88,18 +102,21 @@ export default function MobileLifeSimScreen() {
         <View style={styles.heroSection}>
           <View style={styles.badgeRow}>
             <Feather name="clock" size={12} color="#10B981" />
-            <Text style={styles.badgeText}>AUTONOMOUS 24-HOUR LIFE SIMULATION</Text>
+            <Text style={styles.badgeText}>A GLIMPSE INTO THEIR WORLD</Text>
           </View>
           <Text style={styles.heroTitle}>{currentPersona?.name}'s World</Text>
           <Text style={styles.heroSubtitle}>
-            Companions don't freeze when you close the app. They sleep, read, walk, and harbor thoughts in their own local time.
+            Companions don't freeze when you close the app. They sleep, read,
+            walk, and harbor thoughts in their own local time.
           </Text>
         </View>
 
         {isLoading ? (
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="large" color={Colors.terracotta} />
-            <Text style={styles.loadingText}>Synchronizing companion circadian rhythm...</Text>
+            <Text style={styles.loadingText}>
+              Catching up with their day...
+            </Text>
           </View>
         ) : lifeData ? (
           <View style={styles.cardsContainer}>
@@ -119,33 +136,49 @@ export default function MobileLifeSimScreen() {
             </View>
 
             {/* Current Schedule Phase Card */}
-            <DoubleBezelCard style={styles.cardOuter} innerStyle={styles.cardInner}>
+            <DoubleBezelCard
+              style={styles.cardOuter}
+              innerStyle={styles.cardInner}
+            >
               <View style={styles.cardHeader}>
                 <View style={styles.cardBadge}>
-                  <Feather name="activity" size={11} color={Colors.terracotta} />
+                  <Feather
+                    name="activity"
+                    size={11}
+                    color={Colors.terracotta}
+                  />
                   <Text style={styles.cardBadgeText}>CURRENT ACTIVITY</Text>
                 </View>
                 <Text style={styles.timeRange}>
-                  {lifeData.schedule_phase?.start_hour}:00 - {lifeData.schedule_phase?.end_hour}:00
+                  {lifeData.schedule_phase?.start_hour}:00 -{' '}
+                  {lifeData.schedule_phase?.end_hour}:00
                 </Text>
               </View>
 
-              <Text style={styles.phaseActivity}>{lifeData.schedule_phase?.activity}</Text>
+              <Text style={styles.phaseActivity}>
+                {lifeData.schedule_phase?.activity}
+              </Text>
               <View style={styles.locationRow}>
                 <Feather name="map-pin" size={12} color={Colors.textMuted} />
-                <Text style={styles.locationText}>{lifeData.schedule_phase?.location}</Text>
+                <Text style={styles.locationText}>
+                  {lifeData.schedule_phase?.location}
+                </Text>
               </View>
 
               <View style={styles.metersRow}>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.meterLabel}>
-                    Energy: {Math.round((lifeData.schedule_phase?.energy || 0.8) * 100)}%
+                    Energy:{' '}
+                    {Math.round((lifeData.schedule_phase?.energy || 0.8) * 100)}
+                    %
                   </Text>
                   <View style={styles.meterTrack}>
                     <View
                       style={[
                         styles.meterFill,
-                        { width: `${Math.round((lifeData.schedule_phase?.energy || 0.8) * 100)}%` },
+                        {
+                          width: `${Math.round((lifeData.schedule_phase?.energy || 0.8) * 100)}%`,
+                        },
                       ]}
                     />
                   </View>
@@ -153,7 +186,11 @@ export default function MobileLifeSimScreen() {
 
                 <View style={{ flex: 1 }}>
                   <Text style={styles.meterLabel}>
-                    Openness: {Math.round((lifeData.schedule_phase?.social_openness || 0.7) * 100)}%
+                    Openness:{' '}
+                    {Math.round(
+                      (lifeData.schedule_phase?.social_openness || 0.7) * 100,
+                    )}
+                    %
                   </Text>
                   <View style={styles.meterTrack}>
                     <View
@@ -171,18 +208,26 @@ export default function MobileLifeSimScreen() {
             </DoubleBezelCard>
 
             {/* Active Inner Monologue Card */}
-            <DoubleBezelCard style={styles.cardOuter} innerStyle={styles.cardInner}>
+            <DoubleBezelCard
+              style={styles.cardOuter}
+              innerStyle={styles.cardInner}
+            >
               <View style={styles.cardBadge}>
                 <Feather name="feather" size={11} color="#C084FC" />
                 <Text style={[styles.cardBadgeText, { color: '#C084FC' }]}>
                   CURRENT INNER THOUGHT
                 </Text>
               </View>
-              <Text style={styles.thoughtQuote}>"{lifeData.current_thought}"</Text>
+              <Text style={styles.thoughtQuote}>
+                "{lifeData.current_thought}"
+              </Text>
             </DoubleBezelCard>
 
             {/* Sensory Environment Card */}
-            <DoubleBezelCard style={styles.cardOuter} innerStyle={styles.cardInner}>
+            <DoubleBezelCard
+              style={styles.cardOuter}
+              innerStyle={styles.cardInner}
+            >
               <View style={styles.cardBadge}>
                 <Feather name="eye" size={11} color="#38BDF8" />
                 <Text style={[styles.cardBadgeText, { color: '#38BDF8' }]}>
@@ -223,6 +268,6 @@ export default function MobileLifeSimScreen() {
           </View>
         ) : null}
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 }

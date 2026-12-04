@@ -1,12 +1,21 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, Image, TouchableOpacity, Linking, Modal, SafeAreaView, Dimensions, Platform } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  Image,
+  TouchableOpacity,
+  Linking,
+  Modal,
+  useWindowDimensions,
+  Platform,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { Colors, BorderRadius, Spacing } from '../../constants/theme';
 import type { Message } from '../../types';
 import { getAvatarSource } from '../../utils/avatar';
-
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 interface ChatBubbleProps {
   message: Message;
@@ -19,12 +28,17 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({
   companionAvatar,
   companionName = 'Companion',
 }) => {
+  const { width, height } = useWindowDimensions();
   const isUser = message.sender_type === 'user';
   const [showThought, setShowThought] = useState(false);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const [showLightbox, setShowLightbox] = useState(false);
-  const isCrisis = message.media_type === 'crisis_resources' || message.content.includes('988');
-  const isVoiceNote = message.media_type === 'voice_note' || message.content.includes('(Voice Note)');
+  const isCrisis =
+    message.media_type === 'crisis_resources' ||
+    message.content.includes('988');
+  const isVoiceNote =
+    message.media_type === 'voice_note' ||
+    message.content.includes('(Voice Note)');
 
   const toggleThought = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -39,7 +53,6 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({
   if (isUser) {
     return (
       <View style={styles.userEntry}>
-        <Text style={styles.userSpeakerLabel}>YOU</Text>
         <View style={styles.userContentSurface}>
           {isVoiceNote ? (
             <View style={styles.voiceNoteRow}>
@@ -50,7 +63,11 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({
                 }}
                 style={styles.voicePlayBtn}
               >
-                <Feather name={isPlayingAudio ? 'pause' : 'play'} size={14} color="#FFF" />
+                <Feather
+                  name={isPlayingAudio ? 'pause' : 'play'}
+                  size={14}
+                  color="#FFF"
+                />
               </TouchableOpacity>
               <View style={styles.waveformBars}>
                 {[10, 18, 24, 14, 20, 26, 16, 22, 12, 18].map((h, i) => (
@@ -59,17 +76,25 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({
                     style={[
                       styles.waveBar,
                       {
-                        height: isPlayingAudio ? Math.max(6, h * (i % 2 === 0 ? 1.2 : 0.8)) : h,
-                        backgroundColor: isPlayingAudio ? Colors.terracotta : 'rgba(255, 255, 255, 0.4)',
+                        height: isPlayingAudio
+                          ? Math.max(6, h * (i % 2 === 0 ? 1.2 : 0.8))
+                          : h,
+                        backgroundColor: isPlayingAudio
+                          ? Colors.terracotta
+                          : 'rgba(255, 255, 255, 0.4)',
                       },
                     ]}
                   />
                 ))}
               </View>
-              <Text style={styles.voiceDuration}>{isPlayingAudio ? '0:03' : '0:12'}</Text>
+              <Text style={styles.voiceDuration}>
+                {isPlayingAudio ? '0:03' : '0:12'}
+              </Text>
             </View>
           ) : (
-            <Text style={styles.userText}>{message.content}</Text>
+            <Text selectable style={styles.userText}>
+              {message.content.replace(/^\[Context:.*?\] /s, '')}
+            </Text>
           )}
         </View>
       </View>
@@ -84,10 +109,13 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({
         <View style={styles.crisisBanner}>
           <View style={styles.crisisHeaderRow}>
             <Feather name="alert-circle" size={16} color="#F43F5E" />
-            <Text style={styles.crisisTitle}>Emergency Crisis Support (988)</Text>
+            <Text style={styles.crisisTitle}>
+              Emergency Crisis Support (988)
+            </Text>
           </View>
           <Text style={styles.crisisSubtitle}>
-            Free, confidential, 24/7 support is available right now. You are never alone.
+            Free, confidential, 24/7 support is available right now. You are
+            never alone.
           </Text>
           <TouchableOpacity
             activeOpacity={0.8}
@@ -95,7 +123,9 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({
             style={styles.crisisCallBtn}
           >
             <Feather name="phone-call" size={14} color="#FFFFFF" />
-            <Text style={styles.crisisCallBtnText}>Call or Text 988 Lifeline</Text>
+            <Text style={styles.crisisCallBtnText}>
+              Call or Text 988 Lifeline
+            </Text>
           </TouchableOpacity>
         </View>
       )}
@@ -110,13 +140,18 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({
           <View style={styles.onlineDot} />
         </View>
 
-        <Text style={styles.speakerLabel}>{companionName.toUpperCase()}</Text>
+        <Text style={styles.speakerLabel}>{companionName.split(' ')[0]}</Text>
 
         {message.thought_trace ? (
           <TouchableOpacity
             activeOpacity={0.7}
             onPress={toggleThought}
-            style={[styles.thoughtToggle, showThought && styles.thoughtToggleActive]}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: showThought }}
+            style={[
+              styles.thoughtToggle,
+              showThought && styles.thoughtToggleActive,
+            ]}
           >
             <Feather
               name={showThought ? 'eye-off' : 'cpu'}
@@ -129,7 +164,7 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({
                 showThought && { color: Colors.terracotta },
               ]}
             >
-              {showThought ? 'Close inner monologue' : 'Inner monologue'}
+              {showThought ? 'Hide reflection' : 'Reflection'}
             </Text>
           </TouchableOpacity>
         ) : null}
@@ -139,7 +174,7 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({
       {showThought && message.thought_trace ? (
         <View style={styles.thoughtContainer}>
           <View style={styles.thoughtHeader}>
-            <Text style={styles.thoughtSuperLabel}>COGNITIVE APPRAISAL</Text>
+            <Text style={styles.thoughtSuperLabel}>A little reflection</Text>
           </View>
           <Text style={styles.thoughtText}>{message.thought_trace}</Text>
         </View>
@@ -156,7 +191,11 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({
             }}
             style={styles.assistantVoicePlayBtn}
           >
-            <Feather name={isPlayingAudio ? 'pause' : 'play'} size={15} color="#FFF" />
+            <Feather
+              name={isPlayingAudio ? 'pause' : 'play'}
+              size={15}
+              color="#FFF"
+            />
           </TouchableOpacity>
           <View style={styles.assistantWaveformBars}>
             {[14, 22, 28, 16, 24, 30, 20, 26, 15, 24, 18, 12].map((h, i) => (
@@ -165,14 +204,20 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({
                 style={[
                   styles.assistantWaveBar,
                   {
-                    height: isPlayingAudio ? Math.max(6, h * (i % 2 === 0 ? 1.25 : 0.75)) : h,
-                    backgroundColor: isPlayingAudio ? Colors.terracotta : 'rgba(255, 255, 255, 0.25)',
+                    height: isPlayingAudio
+                      ? Math.max(6, h * (i % 2 === 0 ? 1.25 : 0.75))
+                      : h,
+                    backgroundColor: isPlayingAudio
+                      ? Colors.terracotta
+                      : 'rgba(255, 255, 255, 0.25)',
                   },
                 ]}
               />
             ))}
           </View>
-          <Text style={styles.assistantVoiceDuration}>{isPlayingAudio ? '0:04' : '0:18'}</Text>
+          <Text style={styles.assistantVoiceDuration}>
+            {isPlayingAudio ? '0:04' : '0:18'}
+          </Text>
         </View>
       )}
 
@@ -199,8 +244,15 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({
       ) : null}
 
       {/* Main Editorial Text */}
-      <View style={[styles.dialogueContainer, isCrisis && styles.crisisDialogueContainer]}>
-        <Text style={styles.dialogueText}>{message.content}</Text>
+      <View
+        style={[
+          styles.dialogueContainer,
+          isCrisis && styles.crisisDialogueContainer,
+        ]}
+      >
+        <Text selectable style={styles.dialogueText}>
+          {message.content}
+        </Text>
       </View>
 
       {/* Fullscreen Photo Lightbox Modal */}
@@ -213,10 +265,14 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({
         >
           <SafeAreaView style={styles.lightboxBackdrop}>
             <View style={styles.lightboxTopBar}>
-              <Text style={styles.lightboxHeaderTitle}>PORTRAIT FROM {companionName.toUpperCase()}</Text>
+              <Text style={styles.lightboxHeaderTitle}>
+                PORTRAIT FROM {companionName.split(' ')[0]}
+              </Text>
               <TouchableOpacity
                 onPress={() => setShowLightbox(false)}
                 style={styles.lightboxCloseBtn}
+                accessibilityRole="button"
+                accessibilityLabel="Close photo"
               >
                 <Feather name="x" size={20} color="#FFF" />
               </TouchableOpacity>
@@ -225,13 +281,18 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({
             <View style={styles.lightboxImageWrap}>
               <Image
                 source={getAvatarSource(message.media_url)}
-                style={styles.lightboxFullImage}
+                style={[
+                  styles.lightboxFullImage,
+                  { width: width - 32, height: height * 0.58 },
+                ]}
                 resizeMode="contain"
               />
             </View>
 
             <View style={styles.lightboxBottomBar}>
-              <Text style={styles.lightboxCaptionText}>"{message.content}"</Text>
+              <Text style={styles.lightboxCaptionText}>
+                "{message.content}"
+              </Text>
             </View>
           </SafeAreaView>
         </Modal>
@@ -245,38 +306,37 @@ const styles = StyleSheet.create({
   userEntry: {
     alignSelf: 'flex-end',
     maxWidth: '85%',
-    marginTop: Spacing.md,
-    marginBottom: Spacing.md,
+    marginTop: 8,
+    marginBottom: 16,
   },
   userSpeakerLabel: {
-    fontSize: 10,
-    letterSpacing: 1.6,
+    fontSize: 12,
+    letterSpacing: 0.4,
     color: Colors.textMuted,
     fontWeight: '600',
     textAlign: 'right',
     marginBottom: 5,
   },
   userContentSurface: {
-    backgroundColor: '#1E1D1B',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
-    borderRadius: BorderRadius.md,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    backgroundColor: Colors.primary,
+    borderRadius: 22,
+    borderBottomRightRadius: 7,
+    paddingHorizontal: 17,
+    paddingVertical: 13,
   },
   userText: {
-    fontSize: 15,
-    lineHeight: 22,
-    color: '#F5F2EC',
-    letterSpacing: 0.1,
+    fontSize: 17,
+    lineHeight: 25,
+    color: Colors.textDark,
+    letterSpacing: -0.2,
   },
 
   // Assistant dialogue: Editorial, spacious, character-first
   assistantEntry: {
     alignSelf: 'flex-start',
-    width: '100%',
-    marginTop: Spacing.md,
-    marginBottom: Spacing.lg,
+    width: '93%',
+    marginTop: 8,
+    marginBottom: 18,
   },
   speakerRow: {
     flexDirection: 'row',
@@ -287,31 +347,15 @@ const styles = StyleSheet.create({
     position: 'relative',
     marginRight: 8,
   },
-  speakerAvatar: {
-    width: 28,
-    height: 28,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
-  },
-  onlineDot: {
-    position: 'absolute',
-    bottom: -1,
-    right: -1,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: Colors.online,
-    borderWidth: 1.5,
-    borderColor: '#121211',
-  },
+  speakerAvatar: { width: 26, height: 26, borderRadius: 13 },
+  onlineDot: { display: 'none' },
   speakerLabel: {
-    fontSize: 11,
-    letterSpacing: 1.6,
-    color: Colors.textMuted,
-    fontWeight: '700',
+    fontSize: 12,
+    color: Colors.textSecondary,
+    fontWeight: '500',
   },
   thoughtToggle: {
+    minHeight: 44,
     marginLeft: 'auto',
     flexDirection: 'row',
     alignItems: 'center',
@@ -324,11 +368,11 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255, 255, 255, 0.07)',
   },
   thoughtToggleActive: {
-    backgroundColor: 'rgba(200, 90, 50, 0.12)',
-    borderColor: 'rgba(200, 90, 50, 0.3)',
+    backgroundColor: 'rgba(240, 173, 150, 0.12)',
+    borderColor: 'rgba(240, 173, 150, 0.3)',
   },
   thoughtToggleText: {
-    fontSize: 10,
+    fontSize: 12,
     color: Colors.textMuted,
     letterSpacing: 0.6,
     fontWeight: '600',
@@ -339,15 +383,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderLeftWidth: 2,
     borderLeftColor: Colors.terracotta,
-    backgroundColor: 'rgba(200, 90, 50, 0.05)',
+    backgroundColor: 'rgba(240, 173, 150, 0.05)',
     borderRadius: BorderRadius.xs,
   },
   thoughtHeader: {
     marginBottom: 4,
   },
   thoughtSuperLabel: {
-    fontSize: 9,
-    letterSpacing: 1.4,
+    fontSize: 12,
+    letterSpacing: 0.4,
     color: Colors.terracotta,
     fontWeight: '700',
   },
@@ -358,14 +402,17 @@ const styles = StyleSheet.create({
     color: Colors.textSecondary,
   },
   dialogueContainer: {
-    paddingLeft: 2,
-    paddingRight: Spacing.md,
+    paddingHorizontal: 17,
+    paddingVertical: 14,
+    backgroundColor: Colors.surface,
+    borderRadius: 22,
+    borderTopLeftRadius: 7,
   },
   dialogueText: {
-    fontSize: 16,
-    lineHeight: 24,
-    color: '#F5F2EC',
-    letterSpacing: 0.1,
+    fontSize: 17,
+    lineHeight: 26,
+    color: Colors.text,
+    letterSpacing: -0.2,
   },
   mediaContainer: {
     borderRadius: BorderRadius.md,
@@ -442,10 +489,10 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   voicePlayBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: Colors.terracotta,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: Colors.surfaceElevated,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -460,9 +507,9 @@ const styles = StyleSheet.create({
     borderRadius: 2,
   },
   voiceDuration: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
-    color: '#A8A298',
+    color: '#B0B0BB',
   },
   // Assistant Voice Note Card
   assistantVoiceCard: {
@@ -470,7 +517,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     padding: 12,
-    backgroundColor: '#1E1D1B',
+    backgroundColor: '#28292F',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.08)',
     borderRadius: BorderRadius.md,
@@ -479,10 +526,10 @@ const styles = StyleSheet.create({
     width: 270,
   },
   assistantVoicePlayBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: Colors.terracotta,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: Colors.surfaceElevated,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -498,7 +545,7 @@ const styles = StyleSheet.create({
     borderRadius: 2,
   },
   assistantVoiceDuration: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
     color: Colors.terracotta,
     fontWeight: '600',
@@ -517,7 +564,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.65)',
   },
   zoomText: {
-    fontSize: 10,
+    fontSize: 12,
     color: '#FFF',
     fontWeight: '500',
   },
@@ -535,17 +582,16 @@ const styles = StyleSheet.create({
     paddingTop: 12,
   },
   lightboxHeaderTitle: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: Colors.terracotta,
-    letterSpacing: 1.5,
-    fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
+    fontSize: 14,
+    fontWeight: '600',
+    color: Colors.text,
+    flex: 1,
   },
   lightboxCloseBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: Colors.surfaceElevated,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -556,12 +602,12 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   lightboxFullImage: {
-    width: SCREEN_WIDTH - 20,
-    height: SCREEN_HEIGHT * 0.6,
+    width: '100%',
+    height: '100%',
   },
   lightboxBottomBar: {
     padding: 20,
-    backgroundColor: '#181716',
+    backgroundColor: '#1C1D22',
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     borderWidth: 1,
@@ -570,7 +616,7 @@ const styles = StyleSheet.create({
   lightboxCaptionText: {
     fontSize: 14,
     fontStyle: 'italic',
-    color: '#FAF8F5',
+    color: '#F5F5F7',
     lineHeight: 20,
     textAlign: 'center',
   },

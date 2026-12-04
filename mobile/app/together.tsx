@@ -1,6 +1,16 @@
+import { useInterfacePreferences } from '../src/components/common/InterfacePreferences';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { styles } from '../src/styles/together';
 import { useState, useEffect, useRef } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Animated, SafeAreaView, StatusBar } from 'react-native';
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  ActivityIndicator,
+  Animated,
+  StatusBar,
+} from 'react-native';
 import { useRouter } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
@@ -29,10 +39,13 @@ interface BreathProgramItem {
 
 export default function MobileTogetherScreen() {
   const router = useRouter();
+  const { reduceMotion } = useInterfacePreferences();
   const { activePersona, personas } = useCompanionStore();
   const currentPersona = activePersona || personas[0];
 
-  const [activeTab, setActiveTab] = useState<'breathwork' | 'soundscapes' | 'bedtime'>('breathwork');
+  const [activeTab, setActiveTab] = useState<
+    'breathwork' | 'soundscapes' | 'bedtime'
+  >('breathwork');
 
   // Breathwork State
   const [breathPrograms, setBreathPrograms] = useState<BreathProgramItem[]>([]);
@@ -46,10 +59,19 @@ export default function MobileTogetherScreen() {
     cycles: 4,
   });
   const [isBreathing, setIsBreathing] = useState(false);
-  const [breathPhase, setBreathPhase] = useState<'Inhale' | 'Hold' | 'Exhale'>('Inhale');
+  const [breathPhase, setBreathPhase] = useState<'Inhale' | 'Hold' | 'Exhale'>(
+    'Inhale',
+  );
   const [phaseSecondsLeft, setPhaseSecondsLeft] = useState(4);
   const [currentCycle, setCurrentCycle] = useState(1);
   const orbScale = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    if (reduceMotion) {
+      orbScale.stopAnimation();
+      orbScale.setValue(1);
+    }
+  }, [reduceMotion, orbScale]);
 
   // Soundscape State
   const [soundscapes, setSoundscapes] = useState<SoundscapeItem[]>([]);
@@ -57,10 +79,14 @@ export default function MobileTogetherScreen() {
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
 
   // Bedtime Story State
-  const [bedtimeTheme, setBedtimeTheme] = useState('Wooden boat on a glassy starlit lake');
+  const [bedtimeTheme, setBedtimeTheme] = useState(
+    'Wooden boat on a glassy starlit lake',
+  );
   const [storyText, setStoryText] = useState('');
   const [isGeneratingStory, setIsGeneratingStory] = useState(false);
-  const [sleepTimerMinutes, setSleepTimerMinutes] = useState<number | null>(null);
+  const [sleepTimerMinutes, setSleepTimerMinutes] = useState<number | null>(
+    null,
+  );
 
   // Load activities data
   useEffect(() => {
@@ -126,9 +152,13 @@ export default function MobileTogetherScreen() {
     }
 
     return () => clearInterval(timer);
-  }, [isBreathing, breathPhase, currentCycle, selectedProgram]);
+  }, [isBreathing, breathPhase, currentCycle, selectedProgram, reduceMotion]);
 
   const animateOrb = (toValue: number, duration: number) => {
+    if (reduceMotion) {
+      orbScale.setValue(1);
+      return;
+    }
     Animated.timing(orbScale, {
       toValue,
       duration,
@@ -191,9 +221,11 @@ export default function MobileTogetherScreen() {
         </TouchableOpacity>
 
         <View style={styles.headerCenter}>
-          <Text style={styles.headerTitle}>Together Mode</Text>
+          <Text style={styles.headerTitle}>Together</Text>
           <Text style={styles.headerSubtitle}>
-            {currentPersona ? `Chamber with ${currentPersona.name}` : 'Sleep & Co-presence'}
+            {currentPersona
+              ? `With ${currentPersona.name}`
+              : 'Sleep & Co-presence'}
           </Text>
         </View>
 
@@ -221,9 +253,14 @@ export default function MobileTogetherScreen() {
               <Feather
                 name={tab.icon as any}
                 size={13}
-                color={isActive ? '#FFF' : '#A8A298'}
+                color={isActive ? Colors.textDark : '#A8A298'}
               />
-              <Text style={[styles.tabButtonText, isActive && styles.tabButtonTextActive]}>
+              <Text
+                style={[
+                  styles.tabButtonText,
+                  isActive && styles.tabButtonTextActive,
+                ]}
+              >
                 {tab.label}
               </Text>
             </TouchableOpacity>
@@ -241,10 +278,10 @@ export default function MobileTogetherScreen() {
           <View style={styles.breathworkContainer}>
             {/* Header Description */}
             <View style={styles.tabIntroBlock}>
-              <Text style={styles.tabIntroSuper}>SYNCHRONOUS PARASYMPATHETIC PACER</Text>
-              <Text style={styles.tabIntroTitle}>Breathe in Cadence</Text>
+              <Text style={styles.tabIntroSuper}>A MOMENT TO RESET</Text>
+              <Text style={styles.tabIntroTitle}>Find your rhythm</Text>
               <Text style={styles.tabIntroDesc}>
-                {currentPersona?.name || 'Your companion'} holds rhythm with you. Follow the pulsating orb to slow heart-rate variability.
+                Follow a gentle rhythm, one breath at a time.
               </Text>
             </View>
 
@@ -256,7 +293,10 @@ export default function MobileTogetherScreen() {
                   return (
                     <TouchableOpacity
                       key={prog.id}
-                      style={[styles.progChip, isSelected && styles.progChipSelected]}
+                      style={[
+                        styles.progChip,
+                        isSelected && styles.progChipSelected,
+                      ]}
                       onPress={() => {
                         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                         setSelectedProgram(prog);
@@ -265,8 +305,14 @@ export default function MobileTogetherScreen() {
                       }}
                       activeOpacity={0.7}
                     >
-                      <Text style={[styles.progChipText, isSelected && styles.progChipTextSelected]}>
-                        {prog.name} ({prog.inhale_seconds}-{prog.hold_seconds}-{prog.exhale_seconds}s)
+                      <Text
+                        style={[
+                          styles.progChipText,
+                          isSelected && styles.progChipTextSelected,
+                        ]}
+                      >
+                        {prog.name} ({prog.inhale_seconds}-{prog.hold_seconds}-
+                        {prog.exhale_seconds}s)
                       </Text>
                     </TouchableOpacity>
                   );
@@ -286,8 +332,8 @@ export default function MobileTogetherScreen() {
                       breathPhase === 'Inhale'
                         ? 'rgba(200, 90, 50, 0.25)'
                         : breathPhase === 'Hold'
-                        ? 'rgba(217, 119, 6, 0.25)'
-                        : 'rgba(99, 102, 241, 0.2)',
+                          ? 'rgba(217, 119, 6, 0.25)'
+                          : 'rgba(99, 102, 241, 0.2)',
                   },
                 ]}
               />
@@ -302,8 +348,8 @@ export default function MobileTogetherScreen() {
                       breathPhase === 'Inhale'
                         ? 'rgba(200, 90, 50, 0.6)'
                         : breathPhase === 'Hold'
-                        ? 'rgba(217, 119, 6, 0.6)'
-                        : 'rgba(99, 102, 241, 0.5)',
+                          ? 'rgba(217, 119, 6, 0.6)'
+                          : 'rgba(99, 102, 241, 0.5)',
                   },
                 ]}
               >
@@ -311,7 +357,9 @@ export default function MobileTogetherScreen() {
                   {isBreathing ? breathPhase.toUpperCase() : 'READY'}
                 </Text>
                 <Text style={styles.orbTimerValue}>
-                  {isBreathing ? phaseSecondsLeft : `${selectedProgram.inhale_seconds}s`}
+                  {isBreathing
+                    ? phaseSecondsLeft
+                    : `${selectedProgram.inhale_seconds}s`}
                 </Text>
                 <Text style={styles.orbCycleLabel}>
                   {isBreathing
@@ -324,17 +372,20 @@ export default function MobileTogetherScreen() {
             {/* Controls */}
             <View style={styles.breathControlsRow}>
               <TouchableOpacity
-                style={[styles.breathMainBtn, isBreathing && styles.breathMainBtnActive]}
+                style={[
+                  styles.breathMainBtn,
+                  isBreathing && styles.breathMainBtnActive,
+                ]}
                 onPress={handleToggleBreath}
                 activeOpacity={0.8}
               >
                 <Feather
                   name={isBreathing ? 'pause' : 'play'}
                   size={16}
-                  color="#FFF"
+                  color={Colors.textDark}
                 />
                 <Text style={styles.breathMainBtnText}>
-                  {isBreathing ? 'Pause Session' : 'Begin Breathing'}
+                  {isBreathing ? 'Pause' : 'Start breathing'}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -348,7 +399,8 @@ export default function MobileTogetherScreen() {
               <Text style={styles.tabIntroSuper}>ACOUSTIC SLEEP CHAMBER</Text>
               <Text style={styles.tabIntroTitle}>Ambient Background Loops</Text>
               <Text style={styles.tabIntroDesc}>
-                High-fidelity binaural and environmental soundscapes designed for unhurried presence and rest.
+                High-fidelity binaural and environmental soundscapes designed
+                for unhurried presence and rest.
               </Text>
             </View>
 
@@ -358,30 +410,42 @@ export default function MobileTogetherScreen() {
                 return (
                   <TouchableOpacity
                     key={sound.id}
-                    style={[styles.soundCard, isCurrent && styles.soundCardActive]}
+                    style={[
+                      styles.soundCard,
+                      isCurrent && styles.soundCardActive,
+                    ]}
                     onPress={() => handleToggleSound(sound)}
                     activeOpacity={0.8}
                   >
                     <View style={styles.soundCardLeft}>
-                      <View style={[styles.soundIconCircle, isCurrent && styles.soundIconCircleActive]}>
+                      <View
+                        style={[
+                          styles.soundIconCircle,
+                          isCurrent && styles.soundIconCircleActive,
+                        ]}
+                      >
                         <Feather
                           name={
                             sound.icon === 'rain'
                               ? 'cloud-rain'
                               : sound.icon === 'fire'
-                              ? 'sun'
-                              : sound.icon === 'waves'
-                              ? 'wind'
-                              : 'moon'
+                                ? 'sun'
+                                : sound.icon === 'waves'
+                                  ? 'wind'
+                                  : 'moon'
                           }
                           size={18}
-                          color={isCurrent ? '#FFF' : Colors.terracotta}
+                          color={
+                            isCurrent ? Colors.textDark : Colors.terracotta
+                          }
                         />
                       </View>
                       <View style={styles.soundInfo}>
                         <View style={styles.soundTitleRow}>
                           <Text style={styles.soundName}>{sound.name}</Text>
-                          <Text style={styles.soundCategoryBadge}>{sound.category}</Text>
+                          <Text style={styles.soundCategoryBadge}>
+                            {sound.category}
+                          </Text>
                         </View>
                         <Text style={styles.soundDesc} numberOfLines={2}>
                           {sound.description}
@@ -389,11 +453,16 @@ export default function MobileTogetherScreen() {
                       </View>
                     </View>
 
-                    <View style={[styles.playBtnCircle, isCurrent && styles.playBtnCircleActive]}>
+                    <View
+                      style={[
+                        styles.playBtnCircle,
+                        isCurrent && styles.playBtnCircleActive,
+                      ]}
+                    >
                       <Feather
                         name={isCurrent ? 'pause' : 'play'}
                         size={14}
-                        color={isCurrent ? '#FFF' : '#A39E96'}
+                        color={isCurrent ? Colors.textDark : '#A39E96'}
                       />
                     </View>
                   </TouchableOpacity>
@@ -408,15 +477,18 @@ export default function MobileTogetherScreen() {
           <View style={styles.bedtimeContainer}>
             <View style={styles.tabIntroBlock}>
               <Text style={styles.tabIntroSuper}>NIGHTTIME WINRDOWN</Text>
-              <Text style={styles.tabIntroTitle}>Whispered Bedtime Narrative</Text>
+              <Text style={styles.tabIntroTitle}>
+                Whispered Bedtime Narrative
+              </Text>
               <Text style={styles.tabIntroDesc}>
-                {currentPersona?.name || 'Your companion'} crafts a gentle, contemplative narrative to ease racing thoughts before sleep.
+                {currentPersona?.name || 'Your companion'} crafts a gentle,
+                contemplative narrative to ease racing thoughts before sleep.
               </Text>
             </View>
 
             {/* Theme Selector */}
             <View style={styles.themesSection}>
-              <Text style={styles.themesHeader}>SELECT AN AMBIENT SETTING</Text>
+              <Text style={styles.themesHeader}>CHOOSE A SETTING</Text>
               <View style={styles.themeChipsGrid}>
                 {[
                   'Wooden boat on a glassy starlit lake',
@@ -428,12 +500,20 @@ export default function MobileTogetherScreen() {
                   return (
                     <TouchableOpacity
                       key={theme}
-                      style={[styles.themeChip, isSelected && styles.themeChipSelected]}
+                      style={[
+                        styles.themeChip,
+                        isSelected && styles.themeChipSelected,
+                      ]}
                       onPress={() => handleGenerateStory(theme)}
                       disabled={isGeneratingStory}
                       activeOpacity={0.7}
                     >
-                      <Text style={[styles.themeChipText, isSelected && styles.themeChipTextSelected]}>
+                      <Text
+                        style={[
+                          styles.themeChipText,
+                          isSelected && styles.themeChipTextSelected,
+                        ]}
+                      >
                         {theme}
                       </Text>
                     </TouchableOpacity>
@@ -455,14 +535,22 @@ export default function MobileTogetherScreen() {
                   return (
                     <TouchableOpacity
                       key={t.label}
-                      style={[styles.timerPill, isCur && styles.timerPillSelected]}
+                      style={[
+                        styles.timerPill,
+                        isCur && styles.timerPillSelected,
+                      ]}
                       onPress={() => {
                         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                         setSleepTimerMinutes(t.val);
                       }}
                       activeOpacity={0.7}
                     >
-                      <Text style={[styles.timerPillText, isCur && styles.timerPillTextSelected]}>
+                      <Text
+                        style={[
+                          styles.timerPillText,
+                          isCur && styles.timerPillTextSelected,
+                        ]}
+                      >
                         {t.label}
                       </Text>
                     </TouchableOpacity>
@@ -476,7 +564,8 @@ export default function MobileTogetherScreen() {
               <View style={styles.storyLoadingBox}>
                 <ActivityIndicator size="small" color={Colors.terracotta} />
                 <Text style={styles.storyLoadingText}>
-                  {currentPersona?.name || 'Companion'} is whispering your story into existence...
+                  {currentPersona?.name || 'Companion'} is whispering your story
+                  into existence...
                 </Text>
               </View>
             ) : storyText ? (

@@ -16,10 +16,7 @@ export const IntimacyGauge: React.FC<IntimacyGaugeProps> = ({
   intimacyLevel,
   moodState,
 }) => {
-  const stage =
-    stageName ||
-    relationship?.stage ||
-    'Acquaintance';
+  const stage = stageName || relationship?.stage || 'Acquaintance';
 
   const level =
     intimacyLevel !== undefined
@@ -31,10 +28,13 @@ export const IntimacyGauge: React.FC<IntimacyGaugeProps> = ({
     typeof mood.affection === 'number'
       ? mood.affection
       : typeof mood.empathy === 'number'
-      ? mood.empathy
-      : 0.65;
+        ? mood.empathy
+        : 0.65;
 
-  const affectionPct = Math.min(100, Math.max(5, Math.round(rawAffection * 100)));
+  const affectionPct = Math.min(
+    100,
+    Math.max(5, Math.round(rawAffection * 100)),
+  );
 
   return (
     <View style={styles.container}>
@@ -52,12 +52,7 @@ export const IntimacyGauge: React.FC<IntimacyGaugeProps> = ({
 
       {/* Progress Track */}
       <View style={styles.track}>
-        <View
-          style={[
-            styles.fill,
-            { width: `${affectionPct}%` },
-          ]}
-        />
+        <View style={[styles.fill, { width: `${affectionPct}%` }]} />
       </View>
     </View>
   );
@@ -81,17 +76,17 @@ const styles = StyleSheet.create({
   stageText: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#D5CEC4',
+    color: '#D3D3DA',
     letterSpacing: 0.2,
   },
   percentBadge: {
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 6,
-    backgroundColor: 'rgba(200, 90, 50, 0.12)',
+    backgroundColor: 'rgba(240, 173, 150, 0.12)',
   },
   percentText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
     color: Colors.terracotta,
     fontVariant: ['tabular-nums'],

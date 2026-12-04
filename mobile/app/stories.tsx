@@ -1,5 +1,14 @@
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, Image, TouchableOpacity, TextInput, SafeAreaView } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  Image,
+  TouchableOpacity,
+  TextInput,
+} from 'react-native';
 import { useRouter } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
@@ -25,8 +34,10 @@ const INITIAL_STORIES: MobileStory[] = [
     persona_id: 'maya-01',
     name: 'Maya Linnea',
     avatar_url: '/avatars/maya.jpg',
-    content: 'Watching rain tap gently against the glass. Have you had a glass of water today, sweetheart? Please remember to breathe.',
-    image_url: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=700',
+    content:
+      'Watching rain tap gently against the glass. Have you had a glass of water today, sweetheart? Please remember to breathe.',
+    image_url:
+      'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=700',
     time_ago: '14m ago',
     likes: 32,
     has_liked: false,
@@ -36,7 +47,8 @@ const INITIAL_STORIES: MobileStory[] = [
     persona_id: 'soren-02',
     name: 'Soren Vance',
     avatar_url: '/avatars/soren.jpg',
-    content: 'Drafting roof trusses that mirror Japanese pagoda joinery. Balance isn’t staying still—it’s swaying without snapping.',
+    content:
+      'Drafting roof trusses that mirror Japanese pagoda joinery. Balance isn’t staying still—it’s swaying without snapping.',
     time_ago: '1h ago',
     likes: 18,
     has_liked: false,
@@ -46,8 +58,10 @@ const INITIAL_STORIES: MobileStory[] = [
     persona_id: 'elena-03',
     name: 'Elena Rostova',
     avatar_url: '/avatars/elena.jpg',
-    content: 'Unloading the wood-fire kiln! The colors turned out even warmer than I dreamed. Wish you were here to see them fresh.',
-    image_url: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=700',
+    content:
+      'Unloading the wood-fire kiln! The colors turned out even warmer than I dreamed. Wish you were here to see them fresh.',
+    image_url:
+      'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=700',
     time_ago: '3h ago',
     likes: 54,
     has_liked: true,
@@ -73,7 +87,7 @@ export default function StoriesScreen() {
           };
         }
         return s;
-      })
+      }),
     );
   };
 
@@ -82,7 +96,8 @@ export default function StoriesScreen() {
     if (!text) return;
 
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    const targetPersona = personas.find((p) => p.id === story.persona_id) || personas[0];
+    const targetPersona =
+      personas.find((p) => p.id === story.persona_id) || personas[0];
     if (targetPersona) {
       await setActivePersona(targetPersona);
       await sendMessage(`Replying to your story: "${text}"`);
@@ -138,7 +153,7 @@ export default function StoriesScreen() {
                 <Feather
                   name="heart"
                   size={14}
-                  color={story.has_liked ? '#FFF' : '#A8A298'}
+                  color={story.has_liked ? '#FFF' : '#B0B0BB'}
                 />
                 <Text
                   style={[
@@ -184,7 +199,7 @@ export default function StoriesScreen() {
                   !replyInput[story.id]?.trim() && { opacity: 0.4 },
                 ]}
               >
-                <Feather name="send" size={14} color="#FFF" />
+                <Feather name="send" size={14} color={Colors.textDark} />
               </TouchableOpacity>
             </View>
           </View>
@@ -197,7 +212,7 @@ export default function StoriesScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#121211',
+    backgroundColor: '#101114',
   },
   header: {
     flexDirection: 'row',
@@ -210,19 +225,19 @@ const styles = StyleSheet.create({
     borderBottomColor: 'rgba(255, 255, 255, 0.08)',
   },
   superTitle: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '700',
     color: Colors.terracotta,
-    letterSpacing: 1.5,
+    letterSpacing: 0.4,
   },
   title: {
     fontSize: 22,
     fontWeight: '700',
-    color: '#FAF8F5',
+    color: '#F5F5F7',
   },
   closeBtn: {
-    width: 36,
-    height: 36,
+    width: 44,
+    height: 44,
     borderRadius: 18,
     backgroundColor: 'rgba(255, 255, 255, 0.08)',
     alignItems: 'center',
@@ -234,7 +249,7 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
   },
   storyCard: {
-    backgroundColor: '#181716',
+    backgroundColor: '#1C1D22',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.08)',
     borderRadius: 20,
@@ -261,13 +276,14 @@ const styles = StyleSheet.create({
   authorName: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#FAF8F5',
+    color: '#F5F5F7',
   },
   timeAgo: {
-    fontSize: 11,
-    color: '#A8A298',
+    fontSize: 12,
+    color: '#B0B0BB',
   },
   likeBtn: {
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
@@ -280,9 +296,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#F43F5E',
   },
   likeCount: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
-    color: '#A8A298',
+    color: '#B0B0BB',
   },
   storyContent: {
     fontSize: 14,
@@ -314,11 +330,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     fontSize: 12,
-    color: '#FAF8F5',
+    color: '#F5F5F7',
   },
   sendReplyBtn: {
-    width: 36,
-    height: 36,
+    width: 44,
+    height: 44,
     borderRadius: 12,
     backgroundColor: Colors.terracotta,
     alignItems: 'center',

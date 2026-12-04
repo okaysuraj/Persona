@@ -5,7 +5,7 @@ import { Colors, Spacing, Typography } from '../constants/theme';
 export const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#121110',
+    backgroundColor: '#101114',
   },
   header: {
     flexDirection: 'row',
@@ -17,8 +17,8 @@ export const styles = StyleSheet.create({
     borderBottomColor: 'rgba(255, 255, 255, 0.06)',
   },
   backButton: {
-    width: 38,
-    height: 38,
+    width: 44,
+    height: 44,
     borderRadius: 19,
     backgroundColor: 'rgba(255, 255, 255, 0.05)',
     alignItems: 'center',
@@ -28,15 +28,15 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
   },
   headerTitle: {
-    color: '#FAF8F5',
+    color: '#F5F5F7',
     fontSize: 16,
     fontWeight: '700',
     letterSpacing: -0.2,
   },
   headerSubtitle: {
-    color: '#8C877F',
-    fontSize: 11,
-    fontFamily: Typography.fontFamily.mono,
+    color: '#93939F',
+    fontSize: 12,
+    fontFamily: Typography.fontFamily.sans,
     marginTop: 1,
   },
   tabsIsland: {
@@ -47,9 +47,10 @@ export const styles = StyleSheet.create({
     paddingVertical: 12,
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(255, 255, 255, 0.04)',
-    backgroundColor: '#151413',
+    backgroundColor: '#1C1D22',
   },
   tabButton: {
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
@@ -62,12 +63,12 @@ export const styles = StyleSheet.create({
     backgroundColor: Colors.terracotta,
   },
   tabButtonText: {
-    color: '#A8A298',
+    color: '#B0B0BB',
     fontSize: 12,
     fontWeight: '600',
   },
   tabButtonTextActive: {
-    color: '#FFF',
+    color: Colors.textDark,
   },
   scrollArea: {
     flex: 1,
@@ -81,21 +82,21 @@ export const styles = StyleSheet.create({
   },
   tabIntroSuper: {
     color: Colors.terracotta,
-    fontSize: 10,
-    fontFamily: Typography.fontFamily.mono,
+    fontSize: 12,
+    fontFamily: Typography.fontFamily.sans,
     fontWeight: '700',
     letterSpacing: 0.8,
     marginBottom: 4,
   },
   tabIntroTitle: {
-    color: '#FAF8F5',
-    fontSize: 20,
+    color: '#F5F5F7',
+    fontSize: 30,
     fontWeight: '700',
-    letterSpacing: -0.3,
+    letterSpacing: -0.8,
     marginBottom: 6,
   },
   tabIntroDesc: {
-    color: '#A39E96',
+    color: '#B0B0BB',
     fontSize: 13,
     lineHeight: 19,
   },
@@ -111,6 +112,7 @@ export const styles = StyleSheet.create({
     marginBottom: 24,
   },
   progChip: {
+    minHeight: 44,
     paddingHorizontal: 12,
     paddingVertical: 5,
     borderRadius: 14,
@@ -119,13 +121,13 @@ export const styles = StyleSheet.create({
     borderColor: 'rgba(255, 255, 255, 0.08)',
   },
   progChipSelected: {
-    backgroundColor: 'rgba(200, 90, 50, 0.2)',
+    backgroundColor: 'rgba(240, 173, 150, 0.2)',
     borderColor: Colors.terracotta,
   },
   progChipText: {
-    color: '#A8A298',
-    fontSize: 11,
-    fontFamily: Typography.fontFamily.mono,
+    color: '#B0B0BB',
+    fontSize: 12,
+    fontFamily: Typography.fontFamily.sans,
   },
   progChipTextSelected: {
     color: Colors.terracotta,
@@ -159,27 +161,28 @@ export const styles = StyleSheet.create({
     elevation: 8,
   },
   orbPhaseLabel: {
-    color: '#A8A298',
-    fontSize: 11,
-    fontFamily: Typography.fontFamily.mono,
-    letterSpacing: 1.5,
+    color: '#B0B0BB',
+    fontSize: 12,
+    fontFamily: Typography.fontFamily.sans,
+    letterSpacing: 0.4,
   },
   orbTimerValue: {
     color: '#FFF',
     fontSize: 36,
-    fontFamily: Typography.fontFamily.mono,
+    fontFamily: Typography.fontFamily.sans,
     fontWeight: '700',
     marginVertical: 2,
   },
   orbCycleLabel: {
-    color: '#8C877F',
-    fontSize: 10,
-    fontFamily: Typography.fontFamily.mono,
+    color: '#93939F',
+    fontSize: 12,
+    fontFamily: Typography.fontFamily.sans,
   },
   breathControlsRow: {
     marginTop: 20,
   },
   breathMainBtn: {
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
@@ -189,10 +192,10 @@ export const styles = StyleSheet.create({
     borderRadius: 24,
   },
   breathMainBtnActive: {
-    backgroundColor: '#8C3D20',
+    backgroundColor: Colors.primaryHover,
   },
   breathMainBtnText: {
-    color: '#FFF',
+    color: Colors.textDark,
     fontSize: 14,
     fontWeight: '600',
   },
@@ -207,12 +210,12 @@ export const styles = StyleSheet.create({
     justifyContent: 'space-between',
     padding: 16,
     borderRadius: 18,
-    backgroundColor: '#181716',
+    backgroundColor: '#1C1D22',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.06)',
   },
   soundCardActive: {
-    borderColor: 'rgba(200, 90, 50, 0.4)',
+    borderColor: 'rgba(240, 173, 150, 0.4)',
     backgroundColor: '#201D1A',
   },
   soundCardLeft: {
@@ -226,7 +229,7 @@ export const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: 'rgba(200, 90, 50, 0.1)',
+    backgroundColor: 'rgba(240, 173, 150, 0.1)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -243,22 +246,22 @@ export const styles = StyleSheet.create({
     marginBottom: 4,
   },
   soundName: {
-    color: '#FAF8F5',
+    color: '#F5F5F7',
     fontSize: 15,
     fontWeight: '700',
   },
   soundCategoryBadge: {
     color: Colors.terracotta,
-    fontSize: 10,
-    fontFamily: Typography.fontFamily.mono,
-    backgroundColor: 'rgba(200, 90, 50, 0.1)',
+    fontSize: 12,
+    fontFamily: Typography.fontFamily.sans,
+    backgroundColor: 'rgba(240, 173, 150, 0.1)',
     paddingHorizontal: 6,
     paddingVertical: 1,
     borderRadius: 8,
     textTransform: 'uppercase',
   },
   soundDesc: {
-    color: '#A39E96',
+    color: '#B0B0BB',
     fontSize: 12,
     lineHeight: 16,
   },
@@ -276,7 +279,7 @@ export const styles = StyleSheet.create({
   // Bedtime
   bedtimeContainer: {},
   themesSection: {
-    backgroundColor: '#181716',
+    backgroundColor: '#1C1D22',
     padding: 16,
     borderRadius: 20,
     borderWidth: 1,
@@ -284,9 +287,9 @@ export const styles = StyleSheet.create({
     marginBottom: 16,
   },
   themesHeader: {
-    color: '#8C877F',
-    fontSize: 10,
-    fontFamily: Typography.fontFamily.mono,
+    color: '#93939F',
+    fontSize: 12,
+    fontFamily: Typography.fontFamily.sans,
     letterSpacing: 0.5,
     marginBottom: 10,
   },
@@ -294,6 +297,7 @@ export const styles = StyleSheet.create({
     gap: 8,
   },
   themeChip: {
+    minHeight: 44,
     padding: 12,
     borderRadius: 14,
     backgroundColor: 'rgba(255, 255, 255, 0.04)',
@@ -301,7 +305,7 @@ export const styles = StyleSheet.create({
     borderColor: 'rgba(255, 255, 255, 0.06)',
   },
   themeChipSelected: {
-    backgroundColor: 'rgba(200, 90, 50, 0.15)',
+    backgroundColor: 'rgba(240, 173, 150, 0.15)',
     borderColor: Colors.terracotta,
   },
   themeChipText: {
@@ -322,9 +326,9 @@ export const styles = StyleSheet.create({
     borderTopColor: 'rgba(255, 255, 255, 0.06)',
   },
   timerLabel: {
-    color: '#8C877F',
-    fontSize: 11,
-    fontFamily: Typography.fontFamily.mono,
+    color: '#93939F',
+    fontSize: 12,
+    fontFamily: Typography.fontFamily.sans,
   },
   timerPill: {
     paddingHorizontal: 9,
@@ -336,12 +340,12 @@ export const styles = StyleSheet.create({
     backgroundColor: Colors.terracotta,
   },
   timerPillText: {
-    color: '#A8A298',
-    fontSize: 11,
-    fontFamily: Typography.fontFamily.mono,
+    color: '#B0B0BB',
+    fontSize: 12,
+    fontFamily: Typography.fontFamily.sans,
   },
   timerPillTextSelected: {
-    color: '#FFF',
+    color: Colors.textDark,
     fontWeight: '700',
   },
   storyLoadingBox: {
@@ -350,7 +354,7 @@ export const styles = StyleSheet.create({
     gap: 10,
     padding: 16,
     borderRadius: 16,
-    backgroundColor: 'rgba(200, 90, 50, 0.08)',
+    backgroundColor: 'rgba(240, 173, 150, 0.08)',
   },
   storyLoadingText: {
     color: Colors.terracotta,
@@ -362,7 +366,7 @@ export const styles = StyleSheet.create({
     borderRadius: 20,
     padding: 20,
     borderWidth: 1,
-    borderColor: 'rgba(200, 90, 50, 0.25)',
+    borderColor: 'rgba(240, 173, 150, 0.25)',
   },
   storyCardHeader: {
     flexDirection: 'row',
@@ -371,12 +375,12 @@ export const styles = StyleSheet.create({
     marginBottom: 12,
   },
   storySpeaker: {
-    color: '#8C877F',
-    fontSize: 11,
-    fontFamily: Typography.fontFamily.mono,
+    color: '#93939F',
+    fontSize: 12,
+    fontFamily: Typography.fontFamily.sans,
   },
   storyContent: {
-    color: '#FAF8F5',
+    color: '#F5F5F7',
     fontSize: 14,
     lineHeight: 23,
     fontStyle: 'italic',

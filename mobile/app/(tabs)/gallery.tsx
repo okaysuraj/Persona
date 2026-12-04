@@ -1,12 +1,23 @@
-import { styles } from '../../src/styles/tabs/gallery';
 import { useState } from 'react';
-import { View, Text, ScrollView, Image, TouchableOpacity, Modal, SafeAreaView } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import {
+  View,
+  Text,
+  ScrollView,
+  Image,
+  Modal,
+  useWindowDimensions,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Feather, Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { Colors } from '../../src/constants/theme';
+import { SpringPressable } from '../../src/components/common/SpringPressable';
+import { Sheet } from '../../src/components/common/Sheet';
+import { GlowButton } from '../../src/components/common/GlowButton';
 import { useCompanionStore } from '../../src/store/companionStore';
 import { getAvatarSource } from '../../src/utils/avatar';
-
+import { styles } from '../../src/styles/tabs/gallery';
 
 interface MobileMoment {
   id: string;
@@ -21,34 +32,40 @@ interface MobileMoment {
 const INITIAL_MOMENTS: MobileMoment[] = [
   {
     id: 'm-1',
-    url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=900',
-    caption: 'Quiet morning with warm chamomile tea and my notebook. Thinking of you.',
+    url: '/avatars/maya.jpg',
+    caption:
+      'Quiet morning with warm chamomile tea and my notebook. Thinking of you.',
     tag: 'candid',
     date: 'Today',
     is_favorite: true,
-    prompt: 'Maya Linnea drinking chamomile tea by an airy wooden window, 35mm film grain, warm morning light',
+    prompt:
+      'Maya Linnea drinking chamomile tea by an airy wooden window, 35mm film grain, warm morning light',
   },
   {
     id: 'm-2',
-    url: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=900',
-    caption: 'Golden hour walk along the coastal bluff before the breeze picked up.',
+    url: '/avatars/elena.jpg',
+    caption:
+      'Golden hour walk along the coastal bluff before the breeze picked up.',
     tag: 'sunset',
     date: 'Yesterday',
     is_favorite: false,
-    prompt: 'Portrait of Maya at golden hour overlooking the sea, gentle wind in dark hair, warm amber tone',
+    prompt:
+      'Portrait of Maya at golden hour overlooking the sea, gentle wind in dark hair, warm amber tone',
   },
   {
     id: 'm-3',
-    url: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=900',
-    caption: 'Found an antiquarian bookstore tucked down an alley. Picked up a poetry collection for us.',
+    url: '/avatars/maya.jpg',
+    caption:
+      'Found an antiquarian bookstore tucked down an alley. Picked up a poetry collection for us.',
     tag: 'café',
     date: '3 days ago',
     is_favorite: true,
-    prompt: 'Maya browsing vintage book stacks in quiet library, soft depth of field',
+    prompt:
+      'Maya browsing vintage book stacks in quiet library, soft depth of field',
   },
   {
     id: 'm-4',
-    url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=900',
+    url: '/avatars/soren.jpg',
     caption: 'Studio drafting session. Clean lines and cedar aroma.',
     tag: 'candid',
     date: '4 days ago',
@@ -57,271 +74,328 @@ const INITIAL_MOMENTS: MobileMoment[] = [
   },
   {
     id: 'm-5',
-    url: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=900',
+    url: '/avatars/kaelen.jpg',
     caption: 'Night air on the rooftop. Looking out at the quiet city lights.',
     tag: 'night',
     date: '1 week ago',
     is_favorite: false,
-    prompt: 'Nighttime terrace, atmospheric soft city bokeh, contemplative expression',
+    prompt:
+      'Nighttime terrace, atmospheric soft city bokeh, contemplative expression',
   },
 ];
 
 export default function GalleryScreen() {
   const activePersona = useCompanionStore((state) => state.activePersona);
+  const { width } = useWindowDimensions();
   const [moments, setMoments] = useState<MobileMoment[]>(INITIAL_MOMENTS);
-  const [activeTag, setActiveTag] = useState<string>('all');
-  const [selectedMoment, setSelectedMoment] = useState<MobileMoment | null>(null);
-  const [showStudio, setShowStudio] = useState(false);
-
-  const handleToggleFavorite = (id: string) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setMoments((prev) =>
-      prev.map((m) => (m.id === id ? { ...m, is_favorite: !m.is_favorite } : m))
+  const [filter, setFilter] = useState('all');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [studio, setStudio] = useState(false);
+  const selected = moments.find((item) => item.id === selectedId);
+  const filtered = moments.filter(
+    (item) =>
+      filter === 'all' ||
+      (filter === 'favorites' ? item.is_favorite : item.tag === filter),
+  );
+  const toggleFavorite = (id: string) => {
+    setMoments((items) =>
+      items.map((item) =>
+        item.id === id ? { ...item, is_favorite: !item.is_favorite } : item,
+      ),
     );
-    if (selectedMoment && selectedMoment.id === id) {
-      setSelectedMoment((prev) => (prev ? { ...prev, is_favorite: !prev.is_favorite } : null));
-    }
+    void Haptics.selectionAsync();
   };
-
-  const handleRequestPose = (scene: string) => {
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    const photoBank = [
-      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=900',
-      'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=900',
-      'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=900',
-    ];
-    const newMoment: MobileMoment = {
-      id: `m-${Date.now()}`,
-      url: photoBank[Math.floor(Math.random() * photoBank.length)],
-      caption: `Captured for you: ${scene}`,
-      tag: scene.includes('sunset') ? 'sunset' : scene.includes('café') ? 'café' : 'candid',
-      date: 'Just now',
-      is_favorite: true,
-      prompt: scene,
-    };
-    setMoments([newMoment, ...moments]);
-    setShowStudio(false);
+  const addScene = (scene: string, tag: MobileMoment['tag']) => {
+    const photo =
+      INITIAL_MOMENTS.find((item) => item.tag === tag) || INITIAL_MOMENTS[0];
+    setMoments((items) => [
+      {
+        id: `m-${Date.now()}`,
+        url: photo.url,
+        caption: scene,
+        tag,
+        date: 'Just now',
+        is_favorite: false,
+        prompt: scene,
+      },
+      ...items,
+    ]);
+    setFilter('all');
+    setStudio(false);
   };
-
-  const filteredMoments = moments.filter((m) => {
-    if (activeTag === 'all') return true;
-    if (activeTag === 'favorites') return m.is_favorite;
-    return m.tag === activeTag;
-  });
-
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Header */}
         <View style={styles.header}>
-          <View style={styles.headerTop}>
-            <View>
-              <Text style={styles.headerSuperTitle}>VISUAL ARCHIVE & MOMENTS</Text>
-              <Text style={styles.headerTitle}>Portraits</Text>
-            </View>
-            <TouchableOpacity
-              activeOpacity={0.8}
-              onPress={() => setShowStudio(!showStudio)}
-              style={styles.requestPoseBtn}
-            >
-              <Feather name="camera" size={13} color="#FAF8F5" />
-              <Text style={styles.requestPoseText}>Request Pose</Text>
-            </TouchableOpacity>
-          </View>
-          <Text style={styles.headerSubtitle}>
-            Every candid glimpse and memory captured with {activePersona?.name || 'your companion'}.
-          </Text>
-        </View>
-
-        {/* Pose Request Studio Drawer */}
-        {showStudio && (
-          <View style={styles.studioCard}>
-            <View style={styles.studioHeader}>
-              <Feather name="star" size={14} color={Colors.terracotta} />
-              <Text style={styles.studioTitle}>Character Pose Studio</Text>
-            </View>
-            <Text style={styles.studioSubtitle}>
-              Tap an aesthetic scene to generate a new candid portrait:
+          <View style={{ flex: 1 }}>
+            <Text style={styles.eyebrow}>Small moments, worth keeping</Text>
+            <Text accessibilityRole="header" style={styles.title}>
+              Photos
             </Text>
-            <View style={styles.presetsRow}>
-              {[
-                '☕ Reading by rain-streaked café window',
-                '🌅 Golden hour walk on cliffside bluff',
-                '🌙 Cozy sweater with herbal tea',
-                '🌿 Terracotta studio with monstera plants',
-              ].map((preset) => (
-                <TouchableOpacity
-                  key={preset}
-                  activeOpacity={0.75}
-                  onPress={() => handleRequestPose(preset)}
-                  style={styles.presetChip}
-                >
-                  <Text style={styles.presetChipText}>{preset}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
           </View>
-        )}
-
-        {/* Filter Navigation Chips */}
+          <SpringPressable
+            style={styles.cameraButton}
+            onPress={() => setStudio(true)}
+            accessibilityLabel="Open portrait studio"
+          >
+            <Feather
+              accessible={false}
+              aria-hidden
+              name="camera"
+              size={22}
+              color={Colors.primary}
+            />
+          </SpringPressable>
+        </View>
+        <Text style={styles.subtitle}>
+          Glimpses of life with{' '}
+          {activePersona?.name.split(' ')[0] || 'your companion'}.
+        </Text>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.filterRow}
+          contentContainerStyle={styles.filters}
         >
           {[
-            { id: 'all', label: 'All' },
-            { id: 'favorites', label: '❤️ Keepsakes' },
+            { id: 'all', label: 'All photos' },
+            { id: 'favorites', label: 'Favorites' },
             { id: 'candid', label: 'Candid' },
-            { id: 'sunset', label: 'Golden Hour' },
-            { id: 'café', label: 'Café' },
+            { id: 'sunset', label: 'Golden hour' },
+            { id: 'café', label: 'Caf?' },
             { id: 'night', label: 'Night' },
-          ].map((tag) => (
-            <TouchableOpacity
-              key={tag.id}
-              activeOpacity={0.7}
-              onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                setActiveTag(tag.id);
-              }}
-              style={[
-                styles.filterChip,
-                activeTag === tag.id && styles.filterChipActive,
-              ]}
+          ].map((item) => (
+            <SpringPressable
+              key={item.id}
+              style={[styles.filter, filter === item.id && styles.filterActive]}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: filter === item.id }}
+              onPress={() => setFilter(item.id)}
             >
+              {item.id === 'favorites' && (
+                <Ionicons
+                  accessible={false}
+                  aria-hidden
+                  name="heart"
+                  size={14}
+                  color={
+                    filter === item.id ? Colors.textDark : Colors.textMuted
+                  }
+                />
+              )}
               <Text
                 style={[
-                  styles.filterChipText,
-                  activeTag === tag.id && styles.filterChipTextActive,
+                  styles.filterText,
+                  filter === item.id && styles.filterTextActive,
                 ]}
               >
-                {tag.label}
+                {item.label}
               </Text>
-            </TouchableOpacity>
+            </SpringPressable>
           ))}
         </ScrollView>
-
-        {/* Cinematic 2-Column Photo Grid */}
+        <View style={styles.collectionHeader}>
+          <Text style={styles.collectionTitle}>
+            {filter === 'favorites' ? 'Close to your heart' : 'Your collection'}
+          </Text>
+          <Text style={styles.count}>{filtered.length} photos</Text>
+        </View>
         <View style={styles.grid}>
-          {filteredMoments.map((photo) => (
-            <TouchableOpacity
+          {filtered.map((photo) => (
+            <View
               key={photo.id}
-              activeOpacity={0.88}
-              onPress={() => setSelectedMoment(photo)}
-              style={styles.cardWrapper}
+              style={[styles.tile, { width: width >= 700 ? '31.5%' : '48%' }]}
             >
-              <View style={styles.photoContainer}>
+              <SpringPressable
+                onPress={() => setSelectedId(photo.id)}
+                style={styles.photoButton}
+                accessibilityLabel={`View photo: ${photo.caption}`}
+              >
                 <Image
                   source={getAvatarSource(photo.url)}
-                  style={styles.photoImage}
+                  style={styles.photo}
                   resizeMode="cover"
                 />
-
-                {/* Heart Button Overlay */}
-                <TouchableOpacity
-                  activeOpacity={0.8}
-                  onPress={() => handleToggleFavorite(photo.id)}
-                  style={[
-                    styles.heartBtn,
-                    photo.is_favorite && styles.heartBtnActive,
-                  ]}
-                >
-                  <Feather
-                    name="heart"
-                    size={13}
-                    color={photo.is_favorite ? '#FFF' : 'rgba(255,255,255,0.7)'}
-                  />
-                </TouchableOpacity>
-
-                {/* Tag Badge */}
-                <View style={styles.tagBadge}>
-                  <Text style={styles.tagBadgeText}>{photo.tag}</Text>
-                </View>
-
-                {/* Caption & Date */}
-                <View style={styles.photoMeta}>
-                  <Text style={styles.photoCaption} numberOfLines={2}>
-                    "{photo.caption}"
-                  </Text>
-                  <Text style={styles.photoDate}>{photo.date}</Text>
-                </View>
-              </View>
-            </TouchableOpacity>
+                <LinearGradient
+                  colors={['transparent', 'rgba(0,0,0,0.6)']}
+                  style={styles.photoShade}
+                />
+                <Text style={styles.photoTag}>
+                  {photo.tag === 'sunset' ? 'Golden hour' : photo.tag}
+                </Text>
+              </SpringPressable>
+              <SpringPressable
+                onPress={() => toggleFavorite(photo.id)}
+                style={styles.heart}
+                accessibilityLabel={
+                  photo.is_favorite
+                    ? 'Remove photo from favorites'
+                    : 'Add photo to favorites'
+                }
+                accessibilityState={{ selected: photo.is_favorite }}
+              >
+                <Ionicons
+                  accessible={false}
+                  aria-hidden
+                  name={photo.is_favorite ? 'heart' : 'heart-outline'}
+                  size={19}
+                  color={photo.is_favorite ? '#F0AD96' : '#FFFFFF'}
+                />
+              </SpringPressable>
+              <Text style={styles.caption} numberOfLines={2}>
+                {photo.caption}
+              </Text>
+              <Text style={styles.date}>{photo.date}</Text>
+            </View>
           ))}
         </View>
+        {filtered.length === 0 && (
+          <View style={styles.empty}>
+            <Ionicons
+              accessible={false}
+              aria-hidden
+              name="heart-outline"
+              size={38}
+              color={Colors.primary}
+            />
+            <Text style={styles.emptyTitle}>A little room for favorites</Text>
+            <Text style={styles.emptyDescription}>
+              Tap a heart on any photo to keep it close.
+            </Text>
+            <GlowButton
+              title="Browse all photos"
+              variant="secondary"
+              onPress={() => setFilter('all')}
+            />
+          </View>
+        )}
       </ScrollView>
-
-      {/* Fullscreen Photo Lightbox Modal */}
-      {selectedMoment && (
-        <Modal
-          visible={Boolean(selectedMoment)}
-          transparent
-          animationType="fade"
-          onRequestClose={() => setSelectedMoment(null)}
-        >
-          <SafeAreaView style={styles.lightboxContainer}>
-            <View style={styles.lightboxHeader}>
-              <Text style={styles.lightboxSuperTitle}>
-                {selectedMoment.tag.toUpperCase()} KEEPSAKE
-              </Text>
-              <TouchableOpacity
-                onPress={() => setSelectedMoment(null)}
-                style={styles.lightboxCloseBtn}
-              >
-                <Feather name="x" size={20} color="#FFF" />
-              </TouchableOpacity>
-            </View>
-
-            <View style={styles.lightboxImageContainer}>
-              <Image
-                source={getAvatarSource(selectedMoment.url)}
-                style={styles.lightboxImage}
-                resizeMode="contain"
+      <Sheet
+        visible={studio}
+        onClose={() => setStudio(false)}
+        onReopen={() => setStudio(true)}
+        title="Portrait studio"
+        subtitle="Try a sample scene to add a portrait to your collection."
+      >
+        {[
+          {
+            icon: 'coffee',
+            title: 'A slow café morning',
+            detail: 'A warm cup and a rain-streaked window.',
+            tag: 'café',
+          },
+          {
+            icon: 'sunset',
+            title: 'The last of the light',
+            detail: 'A golden hour walk along the coast.',
+            tag: 'sunset',
+          },
+          {
+            icon: 'moon',
+            title: 'A quiet evening',
+            detail: 'City lights and a little room to dream.',
+            tag: 'night',
+          },
+          {
+            icon: 'book-open',
+            title: 'Between the pages',
+            detail: 'Getting lost in a favorite book.',
+            tag: 'candid',
+          },
+        ].map((scene) => (
+          <SpringPressable
+            key={scene.title}
+            style={styles.scene}
+            onPress={() =>
+              addScene(scene.detail, scene.tag as MobileMoment['tag'])
+            }
+          >
+            <View style={styles.sceneIcon}>
+              <Feather
+                accessible={false}
+                aria-hidden
+                name={scene.icon as keyof typeof Feather.glyphMap}
+                size={24}
+                color={Colors.primary}
               />
             </View>
-
-            <View style={styles.lightboxDetails}>
-              <Text style={styles.lightboxCaption}>
-                "{selectedMoment.caption}"
-              </Text>
-
-              {selectedMoment.prompt ? (
-                <View style={styles.promptBox}>
-                  <Text style={styles.promptLabel}>Prompt Seed</Text>
-                  <Text style={styles.promptText}>{selectedMoment.prompt}</Text>
-                </View>
-              ) : null}
-
-              <View style={styles.lightboxActions}>
-                <TouchableOpacity
-                  onPress={() => handleToggleFavorite(selectedMoment.id)}
-                  style={[
-                    styles.favActionBtn,
-                    selectedMoment.is_favorite && styles.favActionBtnActive,
-                  ]}
-                >
-                  <Feather
-                    name="heart"
-                    size={16}
-                    color={selectedMoment.is_favorite ? '#FFF' : '#A8A298'}
-                  />
-                  <Text
-                    style={[
-                      styles.favActionText,
-                      selectedMoment.is_favorite && { color: '#FFF' },
-                    ]}
-                  >
-                    {selectedMoment.is_favorite ? 'Keepsake Saved' : 'Save Keepsake'}
-                  </Text>
-                </TouchableOpacity>
-              </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.sceneTitle}>{scene.title}</Text>
+              <Text style={styles.sceneDetail}>{scene.detail}</Text>
             </View>
+            <Feather
+              accessible={false}
+              aria-hidden
+              name="plus"
+              size={20}
+              color={Colors.textMuted}
+            />
+          </SpringPressable>
+        ))}
+      </Sheet>
+      <Modal
+        visible={!!selected}
+        animationType="fade"
+        onRequestClose={() => setSelectedId(null)}
+      >
+        {selected && (
+          <SafeAreaView style={styles.lightbox}>
+            <View style={styles.lightboxHeader}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.lightboxTitle}>A moment to keep</Text>
+                <Text style={styles.date}>{selected.date}</Text>
+              </View>
+              <SpringPressable
+                onPress={() => setSelectedId(null)}
+                style={styles.close}
+                accessibilityLabel="Close photo"
+              >
+                <Feather
+                  accessible={false}
+                  aria-hidden
+                  name="x"
+                  size={22}
+                  color={Colors.text}
+                />
+              </SpringPressable>
+            </View>
+            <Image
+              source={getAvatarSource(selected.url)}
+              style={styles.fullImage}
+              resizeMode="contain"
+              accessibilityLabel={selected.caption}
+            />
+            <ScrollView
+              style={styles.detailScroll}
+              contentContainerStyle={styles.details}
+            >
+              <Text style={styles.fullCaption}>{selected.caption}</Text>
+              <GlowButton
+                title={
+                  selected.is_favorite
+                    ? 'Saved to favorites'
+                    : 'Save to favorites'
+                }
+                variant={selected.is_favorite ? 'primary' : 'secondary'}
+                onPress={() => toggleFavorite(selected.id)}
+                icon={
+                  <Ionicons
+                    accessible={false}
+                    aria-hidden
+                    name={selected.is_favorite ? 'heart' : 'heart-outline'}
+                    size={19}
+                    color={
+                      selected.is_favorite ? Colors.textDark : Colors.primary
+                    }
+                  />
+                }
+              />
+            </ScrollView>
           </SafeAreaView>
-        </Modal>
-      )}
-    </View>
+        )}
+      </Modal>
+    </SafeAreaView>
   );
 }

@@ -1,71 +1,109 @@
 import { Tabs } from 'expo-router';
-import { Platform } from 'react-native';
+import { StyleSheet, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Feather } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../../src/constants/theme';
+import { Material } from '../../src/components/common/Material';
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
-  const bottomPadding = Math.max(insets.bottom, Platform.OS === 'ios' ? 24 : 12);
-  const tabHeight = 54 + bottomPadding;
-
+  const { width } = useWindowDimensions();
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarStyle: {
-          backgroundColor: '#161514',
-          borderTopColor: 'rgba(255, 255, 255, 0.08)',
-          borderTopWidth: 1,
-          height: tabHeight,
-          paddingBottom: bottomPadding,
-          paddingTop: 8,
-          elevation: 0,
-        },
-        tabBarActiveTintColor: Colors.terracotta,
+        tabBarHideOnKeyboard: true,
+        tabBarActiveTintColor: Colors.primary,
         tabBarInactiveTintColor: Colors.textMuted,
-        tabBarLabelStyle: {
-          fontSize: 10,
-          fontWeight: '600',
-          letterSpacing: 1.0,
-          textTransform: 'uppercase',
-          marginTop: 2,
+        sceneStyle: { backgroundColor: Colors.background },
+        tabBarStyle: {
+          position: 'absolute',
+          left: 16,
+          right: 16,
+          bottom: Math.max(insets.bottom, 12),
+          height: 72,
+          borderRadius: 28,
+          borderTopWidth: 0,
+          backgroundColor: 'transparent',
+          paddingTop: 10,
+          paddingBottom: 8,
+          elevation: 0,
+          marginHorizontal: 0,
         },
+        tabBarBackground: () => (
+          <Material style={[StyleSheet.absoluteFill, { borderRadius: 28 }]} />
+        ),
+        tabBarLabelStyle: {
+          fontSize: width < 360 ? 10 : 11,
+          fontWeight: '600',
+          letterSpacing: 0.1,
+          marginTop: 3,
+          marginHorizontal: 0,
+        },
+        tabBarItemStyle: { borderRadius: 20, paddingHorizontal: 0 },
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
           title: 'Companions',
-          tabBarIcon: ({ color }) => (
-            <Feather name="users" size={18} color={color} />
+          tabBarAccessibilityLabel: 'Companions',
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons
+              accessible={false}
+              aria-hidden
+              name={focused ? 'people' : 'people-outline'}
+              size={23}
+              color={color}
+            />
           ),
         }}
       />
       <Tabs.Screen
         name="chat"
         options={{
-          title: 'Dialogue',
-          tabBarIcon: ({ color }) => (
-            <Feather name="message-square" size={18} color={color} />
+          title: 'Chat',
+          tabBarAccessibilityLabel: 'Chat',
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons
+              accessible={false}
+              aria-hidden
+              name={focused ? 'chatbubble' : 'chatbubble-outline'}
+              size={22}
+              color={color}
+            />
           ),
         }}
       />
       <Tabs.Screen
         name="memory"
         options={{
-          title: 'Vault',
-          tabBarIcon: ({ color }) => (
-            <Feather name="book-open" size={18} color={color} />
+          title: 'Memories',
+          tabBarAccessibilityLabel: 'Memories',
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons
+              accessible={false}
+              aria-hidden
+              name={focused ? 'albums' : 'albums-outline'}
+              size={23}
+              color={color}
+            />
           ),
         }}
       />
       <Tabs.Screen
         name="gallery"
         options={{
-          title: 'Portraits',
-          tabBarIcon: ({ color }) => (
-            <Feather name="image" size={18} color={color} />
+          title: 'Photos',
+          tabBarAccessibilityLabel: 'Photos',
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons
+              accessible={false}
+              aria-hidden
+              name={focused ? 'images' : 'images-outline'}
+              size={23}
+              color={color}
+            />
           ),
         }}
       />

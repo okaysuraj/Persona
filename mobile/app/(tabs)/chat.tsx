@@ -1,411 +1,586 @@
-import { styles } from '../../src/styles/tabs/chat';
 import { useEffect, useRef, useState } from 'react';
-import { View, Text, ScrollView, Image, TouchableOpacity, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
+import {
+  View,
+  Text,
+  ScrollView,
+  Image,
+  KeyboardAvoidingView,
+  Keyboard,
+  Platform,
+  ActivityIndicator,
+} from 'react-native';
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
 import { Colors } from '../../src/constants/theme';
 import { ChatBubble } from '../../src/components/chat/ChatBubble';
 import { ChatInput } from '../../src/components/chat/ChatInput';
+import { SpringPressable } from '../../src/components/common/SpringPressable';
+import { Sheet } from '../../src/components/common/Sheet';
+import { Material } from '../../src/components/common/Material';
+import { GlowButton } from '../../src/components/common/GlowButton';
+import { useInterfacePreferences } from '../../src/components/common/InterfacePreferences';
 import { useCompanionStore } from '../../src/store/companionStore';
 import { getAvatarSource } from '../../src/utils/avatar';
 import { api } from '../../src/services/api';
-import { Modal } from 'react-native';
+import { styles } from '../../src/styles/tabs/chat';
 
-const SENSOR_OPTIONS = [
-  { id: 'late_night', label: '🌙 Late Night', prompt: "It's late night here, winding down in quiet darkness." },
-  { id: 'steps', label: '🏃‍♂️ 12k Steps', prompt: "I just logged over 12,000 steps today, feeling physically energized but pleasantly weary." },
-  { id: 'rain', label: '🌧️ Rainy Dusk', prompt: "Rain is tapping on the window outside at dusk, quiet and melancholic." },
-  { id: 'focus', label: '☕ Centered', prompt: "Drinking warm coffee and feeling peaceful and centered." },
-];
+const CONTEXTS = [
+  {
+    id: 'late_night',
+    icon: 'moon',
+    label: 'Winding down',
+    prompt: "It's late night here, winding down in quiet darkness.",
+  },
+  {
+    id: 'steps',
+    icon: 'wind',
+    label: 'After a walk',
+    prompt: 'I just took a long walk and feel pleasantly tired.',
+  },
+  {
+    id: 'rain',
+    icon: 'cloud-drizzle',
+    label: 'A rainy day',
+    prompt: 'Rain is tapping on my window. It feels quiet and melancholic.',
+  },
+  {
+    id: 'focus',
+    icon: 'coffee',
+    label: 'A slow morning',
+    prompt: 'Drinking warm coffee and feeling peaceful and centered.',
+  },
+] as const;
+const SCENES = [
+  {
+    id: 'desk',
+    label: 'Reading desk',
+    icon: 'book',
+    desc: 'A sunlit desk with journals, tea, and warm ambient light',
+  },
+  {
+    id: 'rain',
+    label: 'Rainy window',
+    icon: 'cloud-drizzle',
+    desc: 'A rain-streaked window overlooking a quiet evening street',
+  },
+  {
+    id: 'coffee',
+    label: 'Coffee corner',
+    icon: 'coffee',
+    desc: 'A warm wooden table with a steaming ceramic cup and notebook',
+  },
+  {
+    id: 'sky',
+    label: 'Twilight sky',
+    icon: 'sunset',
+    desc: 'Deep violet twilight over distant rooftops and trees',
+  },
+] as const;
+interface VisionResult {
+  observation: string;
+  companion_appraisal: string;
+}
 
-const SAMPLE_SURROUNDINGS = [
-  { id: 'desk', label: '📚 Reading Desk', icon: 'book', desc: 'Sunlit desk with journals, tea, and warm ambient light' },
-  { id: 'rain', label: '🌧️ Rainy Window', icon: 'cloud-drizzle', desc: 'Window pane with droplets overlooking quiet evening street' },
-  { id: 'coffee', label: '☕ Coffee Corner', icon: 'coffee', desc: 'Warm wooden table with steaming ceramic cup and notebook' },
-  { id: 'sky', label: '🌆 Twilight Sky', icon: 'sunset', desc: 'Deep violet twilight over distant rooftops and trees' },
-];
-
-export default function DialogueChamberScreen() {
+export default function ChatScreen() {
   const router = useRouter();
-  const scrollViewRef = useRef<ScrollView>(null);
-  const {
-    activePersona,
-    messages,
-    sendMessage,
-    isStreaming,
-    activeStreamingThought,
-    fetchMessages,
-  } = useCompanionStore();
-
-  const [activeSensor, setActiveSensor] = useState<string | null>(null);
-  const [showVisionModal, setShowVisionModal] = useState(false);
-  const [selectedScene, setSelectedScene] = useState(SAMPLE_SURROUNDINGS[0]);
-  const [visionLoading, setVisionLoading] = useState(false);
-  const [visionResult, setVisionResult] = useState<any | null>(null);
-
+  const insets = useSafeAreaInsets();
+  const { reduceMotion } = useInterfacePreferences();
+  const { activePersona, messages, sendMessage, isStreaming, fetchMessages } =
+    useCompanionStore();
+  const scrollRef = useRef<ScrollView>(null);
+  const follow = useRef(true);
+  const [tools, setTools] = useState(false);
+  const [context, setContext] = useState<string | null>(null);
+  const [vision, setVision] = useState(false);
+  const [scene, setScene] = useState<(typeof SCENES)[number]>(SCENES[0]);
+  const [result, setResult] = useState<VisionResult | null>(null);
+  const [inspecting, setInspecting] = useState(false);
+  const [keyboard, setKeyboard] = useState(false);
+  const [sendError, setSendError] = useState('');
+  const selectedContext = CONTEXTS.find((item) => item.id === context);
   useEffect(() => {
     if (activePersona) {
-      fetchMessages(activePersona.id);
+      follow.current = true;
+      void fetchMessages(activePersona.id);
     }
-  }, [activePersona?.id]);
-
+  }, [activePersona?.id, fetchMessages]);
   useEffect(() => {
-    setTimeout(() => {
-      scrollViewRef.current?.scrollToEnd({ animated: true });
-    }, 100);
-  }, [messages.length, isStreaming]);
-
-  const handleSend = (text: string) => {
-    let finalText = text;
-    if (activeSensor) {
-      const sensorObj = SENSOR_OPTIONS.find((s) => s.id === activeSensor);
-      if (sensorObj) {
-        finalText = `[Context: ${sensorObj.prompt}] ${text}`;
-      }
-    }
-    sendMessage(finalText);
+    const show = Keyboard.addListener('keyboardDidShow', () =>
+      setKeyboard(true),
+    );
+    const hide = Keyboard.addListener('keyboardDidHide', () =>
+      setKeyboard(false),
+    );
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+  const send = (text: string) => {
+    if (isStreaming || !activePersona) return;
+    follow.current = true;
+    setSendError('');
+    void sendMessage(
+      selectedContext ? `[Context: ${selectedContext.prompt}] ${text}` : text,
+    ).catch(() =>
+      setSendError(
+        'Message not delivered. Check your connection and try again.',
+      ),
+    );
   };
-
-  const handleRequestPhoto = () => {
-    sendMessage('Could you capture and share a quiet portrait of this moment?');
+  const call = () => {
+    if (activePersona) router.push(`/call/${activePersona.id}`);
   };
-
-  const handleInspectVision = async () => {
-    if (!activePersona) return;
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    setVisionLoading(true);
+  const inspect = async () => {
+    if (!activePersona || inspecting) return;
+    setInspecting(true);
     try {
-      const res = await api.inspectVision(
-        activePersona.id,
-        'sample_base64_surroundings_stream',
-        'image/jpeg',
-        `I am showing you my surroundings: ${selectedScene.desc}. What do you see and feel?`
+      setResult(
+        await api.inspectVision(
+          activePersona.id,
+          'sample_base64_surroundings_stream',
+          'image/jpeg',
+          `Imagine these surroundings: ${scene.desc}. What do you notice?`,
+        ),
       );
-      setVisionResult(res);
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    } catch (_) {
-      setVisionResult({
-        observation: `I see ${selectedScene.desc.toLowerCase()}. There is an unhurried, serene order to the space.`,
-        companion_appraisal: `Seeing this makes me feel grounded right alongside you. It feels authentic and peaceful.`,
-        sensory_elements: ['Warm ambient glow', 'Cozy textures', 'Calm presence'],
+    } catch {
+      setResult({
+        observation: scene.desc,
+        companion_appraisal:
+          'There is something comforting about a moment like this. What does this place bring to mind for you?',
       });
     } finally {
-      setVisionLoading(false);
+      setInspecting(false);
     }
   };
-
-  const handleSendVisionToChat = () => {
-    if (!visionResult) return;
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    sendMessage(
-      `I showed you my view of ${selectedScene.label.toLowerCase()}: "${visionResult.observation}". You noted: "${visionResult.companion_appraisal}"`
-    );
-    setShowVisionModal(false);
-    setVisionResult(null);
-  };
-
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
-      style={styles.container}
-    >
-      {/* Top Navigation Bar Matching Web App Companion Bar */}
-      <View style={styles.topBar}>
-        <View style={styles.leftNavGroup}>
-          <TouchableOpacity
-            activeOpacity={0.7}
-            onPress={() => router.push('/(tabs)')}
-            style={styles.backButton}
-          >
-            <Feather name="chevron-left" size={18} color={Colors.text} />
-            <Text style={styles.backButtonText}>Companions</Text>
-          </TouchableOpacity>
-
-          {activePersona && (
-            <View style={styles.companionIdentity}>
-              <View style={styles.avatarWrapper}>
-                <Image
-                  source={getAvatarSource(activePersona.avatar_url)}
-                  style={styles.topAvatar}
-                />
-                <View style={styles.onlineDot} />
-              </View>
-              <View>
-                <Text style={styles.topName}>{activePersona.name}</Text>
-                <Text style={styles.topStatus}>
-                  {isStreaming ? 'Reflecting...' : 'Present'}
-                </Text>
-              </View>
-            </View>
-          )}
-        </View>
-
-        {/* Action Triggers: Vision, LifeSim, Vault & Voice */}
-        <View style={styles.rightActionsGroup}>
-          {/* Vision Inspection "See What I See" */}
-          <TouchableOpacity
-            activeOpacity={0.7}
-            style={styles.headerActionBtn}
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              setShowVisionModal(true);
-            }}
-            accessibilityLabel="See What I See"
-          >
-            <Feather name="eye" size={15} color="#38BDF8" />
-          </TouchableOpacity>
-
-          {/* Living Companion Schedule */}
-          <TouchableOpacity
-            activeOpacity={0.7}
-            style={styles.headerActionBtn}
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              router.push('/lifesim' as any);
-            }}
-            accessibilityLabel="Living Schedule"
-          >
-            <Feather name="clock" size={15} color="#10B981" />
-          </TouchableOpacity>
-
-          {/* Memory Vault */}
-          <TouchableOpacity
-            activeOpacity={0.7}
-            style={styles.headerActionBtn}
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              router.push('/(tabs)/memory');
-            }}
-          >
-            <Feather name="book-open" size={15} color={Colors.textSecondary} />
-          </TouchableOpacity>
-
-          {/* Encrypted Voice Call */}
-          <TouchableOpacity
-            activeOpacity={0.7}
-            style={[styles.headerActionBtn, styles.voiceActionBtn]}
-            onPress={() => {
-              if (activePersona) {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                router.push(`/call/${activePersona.id}`);
-              }
-            }}
-          >
-            <Feather name="phone-call" size={14} color="#FFF" />
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      {/* Spacious Literary Messages Area */}
-      <ScrollView
-        ref={scrollViewRef}
-        style={styles.messagesContainer}
-        contentContainerStyle={styles.messagesContent}
-        showsVerticalScrollIndicator={false}
+    <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
+      <KeyboardAvoidingView
+        style={[
+          styles.keyboard,
+          { paddingBottom: keyboard ? 0 : 94 + insets.bottom },
+        ]}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        {messages.length === 0 && activePersona && (
-          <View style={styles.emptyDialogue}>
-            <Image
-              source={getAvatarSource(activePersona.avatar_url)}
-              style={styles.emptyAvatar}
-            />
-            <Text style={styles.emptyName}>{activePersona.name}</Text>
-            <Text style={styles.emptyHint}>
-              Speak freely. This room is private, continuous, and built for unhurried thought.
-            </Text>
-
-            {/* Icebreaker Prompt Pills */}
-            <View style={styles.icebreakerContainer}>
-              {[
-                "Tell me what you were just thinking about...",
-                "I had a busy day, can we chat quietly?",
-                "What is your favorite memory of us?",
-              ].map((prompt, idx) => (
-                <TouchableOpacity
-                  key={idx}
-                  activeOpacity={0.75}
-                  onPress={() => {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                    sendMessage(prompt);
-                  }}
-                  style={styles.icebreakerChip}
-                >
-                  <Text style={styles.icebreakerText}>"{prompt}"</Text>
-                </TouchableOpacity>
-              ))}
+        <View style={styles.conversation}>
+          <ScrollView
+            ref={scrollRef}
+            showsVerticalScrollIndicator={false}
+            keyboardDismissMode="interactive"
+            keyboardShouldPersistTaps="handled"
+            scrollEventThrottle={32}
+            onScroll={({
+              nativeEvent: { contentOffset, contentSize, layoutMeasurement },
+            }) => {
+              follow.current =
+                contentSize.height -
+                  contentOffset.y -
+                  layoutMeasurement.height <
+                120;
+            }}
+            onContentSizeChange={() => {
+              if (follow.current)
+                scrollRef.current?.scrollToEnd({ animated: !reduceMotion });
+            }}
+            contentContainerStyle={styles.messages}
+          >
+            <View style={styles.conversationIntro}>
+              <Feather
+                accessible={false}
+                aria-hidden
+                name="aperture"
+                size={14}
+                color={Colors.primary}
+              />
+              <Text style={styles.introText}>
+                A conversation with your AI companion
+              </Text>
             </View>
-          </View>
-        )}
-
-        {messages.map((msg) => (
-          <ChatBubble
-            key={msg.id}
-            message={msg}
-            companionAvatar={activePersona?.avatar_url}
-            companionName={activePersona?.name}
-          />
-        ))}
-
-        {/* Quiet Reflection Status */}
-        {isStreaming && (
-          <View style={styles.quietThinkingRow}>
-            <ActivityIndicator size="small" color={Colors.terracotta} />
-            <Text style={styles.quietThinkingText}>
-              {activeStreamingThought
-                ? activeStreamingThought
-                : `${activePersona?.name || 'Companion'} is reflecting...`}
-            </Text>
-          </View>
-        )}
-      </ScrollView>
-
-      {/* Sensor / Biometric Context Attunement Bar */}
-      <View style={styles.sensorBar}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ gap: 6, paddingHorizontal: 12 }}
-        >
-          {SENSOR_OPTIONS.map((opt) => {
-            const isSelected = activeSensor === opt.id;
-            return (
-              <TouchableOpacity
-                key={opt.id}
-                onPress={() => {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                  setActiveSensor(isSelected ? null : opt.id);
-                }}
-                style={[
-                  styles.sensorPill,
-                  isSelected && styles.sensorPillActive,
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.sensorPillText,
-                    isSelected && styles.sensorPillTextActive,
-                  ]}
-                >
-                  {opt.label}
+            {messages.length === 0 && (
+              <View style={styles.empty}>
+                {activePersona && (
+                  <Image
+                    source={getAvatarSource(activePersona.avatar_url)}
+                    style={styles.emptyAvatar}
+                  />
+                )}
+                <Text style={styles.emptyTitle}>
+                  {activePersona
+                    ? `Say hello to ${activePersona.name.split(' ')[0]}`
+                    : 'Choose your companion'}
                 </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
-      </View>
-
-      {/* Floating Composer */}
-      <ChatInput
-        onSend={handleSend}
-        onRequestPhoto={handleRequestPhoto}
-        disabled={isStreaming}
-      />
-
-      {/* Multimodal Vision Inspection ("See What I See") Modal */}
-      <Modal
-        visible={showVisionModal}
-        animationType="slide"
-        transparent={true}
-        onRequestClose={() => setShowVisionModal(false)}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContainer}>
-            <View style={styles.modalHeader}>
-              <View>
-                <Text style={styles.modalSuperTitle}>MULTIMODAL PERCEPTION</Text>
-                <Text style={styles.modalTitle}>See What I See</Text>
-              </View>
-              <TouchableOpacity
-                onPress={() => setShowVisionModal(false)}
-                style={styles.modalCloseBtn}
-              >
-                <Feather name="x" size={18} color={Colors.textSecondary} />
-              </TouchableOpacity>
-            </View>
-
-            <Text style={styles.modalSubtitle}>
-              Share your current physical surroundings with {activePersona?.name || 'companion'} for real-time visual appraisal.
-            </Text>
-
-            <Text style={styles.sceneSelectLabel}>SELECT SURROUNDINGS SCENE</Text>
-            <View style={styles.scenesGrid}>
-              {SAMPLE_SURROUNDINGS.map((scene) => {
-                const isSelected = selectedScene.id === scene.id;
-                return (
-                  <TouchableOpacity
-                    key={scene.id}
-                    onPress={() => {
-                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                      setSelectedScene(scene);
-                      setVisionResult(null);
-                    }}
-                    style={[
-                      styles.sceneChip,
-                      isSelected && styles.sceneChipActive,
-                    ]}
-                  >
-                    <Feather
-                      name={scene.icon as any}
-                      size={14}
-                      color={isSelected ? Colors.terracotta : Colors.textMuted}
-                    />
-                    <Text
-                      style={[
-                        styles.sceneChipText,
-                        isSelected && styles.sceneChipTextActive,
-                      ]}
+                <Text style={styles.emptySubtitle}>
+                  Start wherever you are. There is no right thing to say.
+                </Text>
+                {activePersona ? (
+                  [
+                    'How was your day?',
+                    'I could use a listening ear.',
+                    'Tell me something about yourself.',
+                  ].map((prompt) => (
+                    <SpringPressable
+                      key={prompt}
+                      onPress={() => send(prompt)}
+                      style={styles.icebreaker}
+                      disabled={isStreaming}
                     >
-                      {scene.label}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-
-            <View style={styles.selectedSceneCard}>
-              <Text style={styles.selectedSceneDesc}>{selectedScene.desc}</Text>
-            </View>
-
-            {visionLoading ? (
-              <View style={styles.visionLoadingBox}>
-                <ActivityIndicator size="small" color={Colors.terracotta} />
-                <Text style={styles.visionLoadingText}>
-                  {activePersona?.name || 'Companion'} is examining your surroundings...
+                      <Text style={styles.icebreakerText}>{prompt}</Text>
+                      <Feather
+                        accessible={false}
+                        aria-hidden
+                        name="arrow-up-left"
+                        size={16}
+                        color={Colors.primary}
+                      />
+                    </SpringPressable>
+                  ))
+                ) : (
+                  <GlowButton
+                    title="Browse companions"
+                    onPress={() => router.navigate('/(tabs)')}
+                  />
+                )}
+              </View>
+            )}
+            {messages.map((message) => (
+              <ChatBubble
+                key={message.id}
+                message={message}
+                companionAvatar={activePersona?.avatar_url}
+                companionName={activePersona?.name}
+              />
+            ))}
+            {isStreaming && (
+              <View style={styles.thinking} accessibilityLiveRegion="polite">
+                <ActivityIndicator color={Colors.primary} size="small" />
+                <Text style={styles.thinkingText}>
+                  {activePersona?.name.split(' ')[0] || 'Your companion'} is
+                  thinking...
                 </Text>
               </View>
-            ) : visionResult ? (
-              <View style={styles.visionResultBox}>
-                <View style={styles.visionBadge}>
-                  <Feather name="eye" size={11} color="#38BDF8" />
-                  <Text style={styles.visionBadgeText}>COMPANION APPRAISAL</Text>
-                </View>
-                <Text style={styles.observationText}>"{visionResult.observation}"</Text>
-                <Text style={styles.appraisalText}>"{visionResult.companion_appraisal}"</Text>
-
-                <TouchableOpacity
-                  onPress={handleSendVisionToChat}
-                  style={styles.sendVisionBtn}
-                  activeOpacity={0.8}
-                >
-                  <Feather name="message-circle" size={14} color="#FFF" />
-                  <Text style={styles.sendVisionBtnText}>Share in Ongoing Dialogue</Text>
-                </TouchableOpacity>
-              </View>
-            ) : (
-              <TouchableOpacity
-                onPress={handleInspectVision}
-                style={styles.inspectBtn}
-                activeOpacity={0.8}
-              >
-                <Feather name="aperture" size={16} color="#FFF" />
-                <Text style={styles.inspectBtnText}>Inspect Surroundings</Text>
-              </TouchableOpacity>
             )}
-          </View>
+          </ScrollView>
+          <Material style={styles.header}>
+            <SpringPressable
+              style={styles.back}
+              onPress={() => router.navigate('/(tabs)')}
+              accessibilityLabel="Back to companions"
+            >
+              <Feather
+                accessible={false}
+                aria-hidden
+                name="chevron-left"
+                size={25}
+                color={Colors.primary}
+              />
+            </SpringPressable>
+            {activePersona && (
+              <Image
+                source={getAvatarSource(activePersona.avatar_url)}
+                style={styles.avatar}
+              />
+            )}
+            <View style={styles.identity}>
+              <Text numberOfLines={1} style={styles.name}>
+                {activePersona?.name.split(' ')[0] || 'Chat'}
+              </Text>
+              <Text style={styles.status}>
+                {isStreaming ? 'Thinking...' : 'Your AI companion'}
+              </Text>
+            </View>
+            <SpringPressable
+              style={styles.headerButton}
+              onPress={call}
+              disabled={!activePersona}
+              accessibilityLabel="Start voice call"
+            >
+              <Feather
+                accessible={false}
+                aria-hidden
+                name="phone"
+                size={21}
+                color={Colors.primary}
+              />
+            </SpringPressable>
+            <SpringPressable
+              style={styles.headerButton}
+              onPress={() => setTools(true)}
+              accessibilityLabel="Conversation options"
+            >
+              <Feather
+                accessible={false}
+                aria-hidden
+                name="more-horizontal"
+                size={22}
+                color={Colors.textSecondary}
+              />
+            </SpringPressable>
+          </Material>
         </View>
-      </Modal>
-    </KeyboardAvoidingView>
+        {!!sendError && (
+          <View style={styles.sendError} accessibilityLiveRegion="polite">
+            <Feather
+              accessible={false}
+              aria-hidden
+              name="alert-circle"
+              size={17}
+              color={Colors.danger}
+            />
+            <Text accessibilityRole="alert" style={styles.sendErrorText}>
+              {sendError}
+            </Text>
+            <SpringPressable
+              style={styles.dismissError}
+              onPress={() => setSendError('')}
+              accessibilityLabel="Dismiss message error"
+            >
+              <Feather
+                accessible={false}
+                aria-hidden
+                name="x"
+                size={17}
+                color={Colors.textSecondary}
+              />
+            </SpringPressable>
+          </View>
+        )}
+        {selectedContext && (
+          <View style={styles.contextIndicator}>
+            <Feather
+              accessible={false}
+              aria-hidden
+              name={selectedContext.icon}
+              size={14}
+              color={Colors.primary}
+            />
+            <Text style={styles.contextText}>{selectedContext.label}</Text>
+            <SpringPressable
+              style={styles.removeContext}
+              onPress={() => setContext(null)}
+              accessibilityLabel="Remove conversation context"
+            >
+              <Feather
+                accessible={false}
+                aria-hidden
+                name="x"
+                size={15}
+                color={Colors.textSecondary}
+              />
+            </SpringPressable>
+          </View>
+        )}
+        <ChatInput
+          onSend={send}
+          onOpenTools={() => setTools(true)}
+          onVoice={call}
+          disabled={isStreaming || !activePersona}
+        />
+      </KeyboardAvoidingView>
+      <Sheet
+        visible={tools}
+        onClose={() => setTools(false)}
+        onReopen={() => setTools(true)}
+        title="A little more context"
+        subtitle="Let your companion meet you where you are."
+      >
+        <View style={styles.contextGrid}>
+          {CONTEXTS.map((item) => (
+            <SpringPressable
+              key={item.id}
+              accessibilityState={{ selected: context === item.id }}
+              onPress={() => {
+                setContext(context === item.id ? null : item.id);
+                setTools(false);
+              }}
+              style={[
+                styles.contextOption,
+                context === item.id && styles.contextSelected,
+              ]}
+            >
+              <Feather
+                accessible={false}
+                aria-hidden
+                name={item.icon}
+                size={21}
+                color={
+                  context === item.id ? Colors.primary : Colors.textSecondary
+                }
+              />
+              <Text style={styles.optionText}>{item.label}</Text>
+              {context === item.id && (
+                <Feather
+                  accessible={false}
+                  aria-hidden
+                  name="check"
+                  size={17}
+                  color={Colors.primary}
+                />
+              )}
+            </SpringPressable>
+          ))}
+        </View>
+        <View style={styles.toolGroup}>
+          <SpringPressable
+            style={styles.toolRow}
+            disabled={isStreaming || !activePersona}
+            onPress={() => {
+              setTools(false);
+              send(
+                'Could you capture and share a quiet portrait of this moment?',
+              );
+            }}
+          >
+            <Feather
+              accessible={false}
+              aria-hidden
+              name="camera"
+              size={21}
+              color={Colors.primary}
+            />
+            <Text style={styles.toolText}>Ask for a photo</Text>
+            <Feather
+              accessible={false}
+              aria-hidden
+              name="chevron-right"
+              size={18}
+              color={Colors.textMuted}
+            />
+          </SpringPressable>
+          <SpringPressable
+            style={styles.toolRow}
+            onPress={() => {
+              setTools(false);
+              setVision(true);
+            }}
+          >
+            <Feather
+              accessible={false}
+              aria-hidden
+              name="eye"
+              size={21}
+              color="#93B5D9"
+            />
+            <Text style={styles.toolText}>Imagine a scene together</Text>
+            <Feather
+              accessible={false}
+              aria-hidden
+              name="chevron-right"
+              size={18}
+              color={Colors.textMuted}
+            />
+          </SpringPressable>
+          <SpringPressable
+            style={styles.toolRow}
+            onPress={() => {
+              setTools(false);
+              router.navigate('/(tabs)/memory');
+            }}
+          >
+            <Feather
+              accessible={false}
+              aria-hidden
+              name="book-open"
+              size={21}
+              color="#BCB6EA"
+            />
+            <Text style={styles.toolText}>Shared memories</Text>
+            <Feather
+              accessible={false}
+              aria-hidden
+              name="chevron-right"
+              size={18}
+              color={Colors.textMuted}
+            />
+          </SpringPressable>
+          <SpringPressable
+            style={styles.toolRow}
+            onPress={() => {
+              setTools(false);
+              router.push('/lifesim');
+            }}
+          >
+            <Feather
+              accessible={false}
+              aria-hidden
+              name="clock"
+              size={21}
+              color={Colors.success}
+            />
+            <Text style={styles.toolText}>Their day</Text>
+            <Feather
+              accessible={false}
+              aria-hidden
+              name="chevron-right"
+              size={18}
+              color={Colors.textMuted}
+            />
+          </SpringPressable>
+        </View>
+      </Sheet>
+      <Sheet
+        visible={vision}
+        onClose={() => setVision(false)}
+        onReopen={() => setVision(true)}
+        title="Imagine a scene"
+        subtitle="Choose a sample scene and see what it brings to mind. These are imagined surroundings, rather than your camera feed."
+      >
+        <View style={styles.contextGrid}>
+          {SCENES.map((item) => (
+            <SpringPressable
+              key={item.id}
+              disabled={inspecting}
+              accessibilityState={{ selected: scene.id === item.id }}
+              style={[
+                styles.contextOption,
+                scene.id === item.id && styles.contextSelected,
+              ]}
+              onPress={() => {
+                setScene(item);
+                setResult(null);
+              }}
+            >
+              <Feather
+                accessible={false}
+                aria-hidden
+                name={item.icon}
+                size={19}
+                color={Colors.primary}
+              />
+              <Text style={styles.optionText}>{item.label}</Text>
+            </SpringPressable>
+          ))}
+        </View>
+        <Text style={styles.sceneDescription}>{scene.desc}</Text>
+        {result ? (
+          <View style={styles.visionResult}>
+            <Text style={styles.resultText}>{result.observation}</Text>
+            <Text style={styles.sceneDescription}>
+              {result.companion_appraisal}
+            </Text>
+            <GlowButton
+              title="Continue in chat"
+              disabled={isStreaming}
+              onPress={() => {
+                send(
+                  `Let's imagine ${scene.desc.toLowerCase()}. ${result.observation}`,
+                );
+                setVision(false);
+                setResult(null);
+              }}
+            />
+          </View>
+        ) : (
+          <GlowButton
+            title="Explore this scene"
+            onPress={inspect}
+            loading={inspecting}
+          />
+        )}
+      </Sheet>
+    </SafeAreaView>
   );
 }

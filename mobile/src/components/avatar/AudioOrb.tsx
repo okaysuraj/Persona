@@ -1,6 +1,15 @@
+import { useInterfacePreferences } from '../common/InterfacePreferences';
 import React, { useEffect } from 'react';
 import { View, StyleSheet } from 'react-native';
-import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withTiming, withSequence, cancelAnimation, Easing } from 'react-native-reanimated';
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withRepeat,
+  withTiming,
+  withSequence,
+  cancelAnimation,
+  Easing,
+} from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Colors } from '../../constants/theme';
 
@@ -9,7 +18,11 @@ interface AudioOrbProps {
   size?: number;
 }
 
-export const AudioOrb: React.FC<AudioOrbProps> = ({ isSpeaking = false, size = 180 }) => {
+export const AudioOrb: React.FC<AudioOrbProps> = ({
+  isSpeaking = false,
+  size = 180,
+}) => {
+  const { reduceMotion } = useInterfacePreferences();
   const scale = useSharedValue(1);
   const ring1Scale = useSharedValue(1);
   const ring1Opacity = useSharedValue(0.6);
@@ -17,6 +30,14 @@ export const AudioOrb: React.FC<AudioOrbProps> = ({ isSpeaking = false, size = 1
   const ring2Opacity = useSharedValue(0.4);
 
   useEffect(() => {
+    if (reduceMotion) {
+      scale.value = 1;
+      ring1Scale.value = 1;
+      ring2Scale.value = 1;
+      ring1Opacity.value = 0.25;
+      ring2Opacity.value = 0.12;
+      return;
+    }
     // Ambient breathing animation
     scale.value = withRepeat(
       withSequence(
@@ -27,34 +48,46 @@ export const AudioOrb: React.FC<AudioOrbProps> = ({ isSpeaking = false, size = 1
         withTiming(1, {
           duration: isSpeaking ? 600 : 2000,
           easing: Easing.inOut(Easing.ease),
-        })
+        }),
       ),
       -1,
-      true
+      true,
     );
 
     // Ripple wave 1
     ring1Scale.value = withRepeat(
-      withTiming(1.6, { duration: isSpeaking ? 1200 : 3000, easing: Easing.out(Easing.ease) }),
+      withTiming(1.6, {
+        duration: isSpeaking ? 1200 : 3000,
+        easing: Easing.out(Easing.ease),
+      }),
       -1,
-      false
+      false,
     );
     ring1Opacity.value = withRepeat(
-      withTiming(0, { duration: isSpeaking ? 1200 : 3000, easing: Easing.out(Easing.ease) }),
+      withTiming(0, {
+        duration: isSpeaking ? 1200 : 3000,
+        easing: Easing.out(Easing.ease),
+      }),
       -1,
-      false
+      false,
     );
 
     // Ripple wave 2
     ring2Scale.value = withRepeat(
-      withTiming(2.0, { duration: isSpeaking ? 1600 : 4000, easing: Easing.out(Easing.ease) }),
+      withTiming(2.0, {
+        duration: isSpeaking ? 1600 : 4000,
+        easing: Easing.out(Easing.ease),
+      }),
       -1,
-      false
+      false,
     );
     ring2Opacity.value = withRepeat(
-      withTiming(0, { duration: isSpeaking ? 1600 : 4000, easing: Easing.out(Easing.ease) }),
+      withTiming(0, {
+        duration: isSpeaking ? 1600 : 4000,
+        easing: Easing.out(Easing.ease),
+      }),
       -1,
-      false
+      false,
     );
 
     return () => {
@@ -64,7 +97,7 @@ export const AudioOrb: React.FC<AudioOrbProps> = ({ isSpeaking = false, size = 1
       cancelAnimation(ring2Scale);
       cancelAnimation(ring2Opacity);
     };
-  }, [isSpeaking]);
+  }, [isSpeaking, reduceMotion]);
 
   const orbStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
@@ -88,7 +121,11 @@ export const AudioOrb: React.FC<AudioOrbProps> = ({ isSpeaking = false, size = 1
       <Animated.View
         style={[
           styles.ring,
-          { width: size * 1.5, height: size * 1.5, borderRadius: (size * 1.5) / 2 },
+          {
+            width: size * 1.5,
+            height: size * 1.5,
+            borderRadius: (size * 1.5) / 2,
+          },
           ring2Style,
         ]}
       />
@@ -97,7 +134,11 @@ export const AudioOrb: React.FC<AudioOrbProps> = ({ isSpeaking = false, size = 1
       <Animated.View
         style={[
           styles.ring,
-          { width: size * 1.25, height: size * 1.25, borderRadius: (size * 1.25) / 2 },
+          {
+            width: size * 1.25,
+            height: size * 1.25,
+            borderRadius: (size * 1.25) / 2,
+          },
           ring1Style,
         ]}
       />

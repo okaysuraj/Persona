@@ -12,13 +12,14 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: Spacing.md,
-    paddingTop: 52,
+    paddingTop: 12,
     paddingBottom: 12,
-    backgroundColor: '#161514',
+    backgroundColor: '#101114',
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(255, 255, 255, 0.08)',
   },
   backBtn: {
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
@@ -40,10 +41,10 @@ export const styles = StyleSheet.create({
     borderColor: 'rgba(56, 189, 248, 0.3)',
   },
   badgeText: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '700',
     color: '#38BDF8',
-    letterSpacing: 1.0,
+    letterSpacing: 0.4,
   },
   scrollView: {
     flex: 1,
@@ -57,10 +58,10 @@ export const styles = StyleSheet.create({
     marginBottom: Spacing.lg,
   },
   heroTitle: {
-    fontSize: 26,
+    fontSize: 30,
     fontWeight: '700',
     color: Colors.text,
-    letterSpacing: -0.3,
+    letterSpacing: -0.8,
   },
   heroSubtitle: {
     fontSize: 13,
@@ -71,7 +72,7 @@ export const styles = StyleSheet.create({
   wizardCard: {
     padding: 16,
     borderRadius: 16,
-    backgroundColor: '#181716',
+    backgroundColor: '#1C1D22',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.08)',
   },
@@ -99,10 +100,10 @@ export const styles = StyleSheet.create({
     paddingVertical: 2,
     paddingHorizontal: 6,
     borderRadius: 4,
-    backgroundColor: 'rgba(200, 90, 50, 0.15)',
+    backgroundColor: 'rgba(240, 173, 150, 0.15)',
   },
   stepBadgeText: {
-    fontSize: 9,
+    fontSize: 12,
     fontWeight: '700',
     color: Colors.terracotta,
     letterSpacing: 0.8,
@@ -131,6 +132,7 @@ export const styles = StyleSheet.create({
     height: 100,
   },
   nextBtn: {
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -143,9 +145,10 @@ export const styles = StyleSheet.create({
   nextBtnText: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#FFF',
+    color: Colors.textDark,
   },
   backStepBtn: {
+    minHeight: 44,
     paddingVertical: 12,
     paddingHorizontal: 16,
     borderRadius: 10,
@@ -166,6 +169,7 @@ export const styles = StyleSheet.create({
     marginTop: 6,
   },
   distortionChip: {
+    minHeight: 44,
     paddingVertical: 10,
     paddingHorizontal: 12,
     borderRadius: 8,
@@ -174,7 +178,7 @@ export const styles = StyleSheet.create({
     borderColor: 'rgba(255, 255, 255, 0.06)',
   },
   distortionChipActive: {
-    backgroundColor: 'rgba(200, 90, 50, 0.15)',
+    backgroundColor: 'rgba(240, 173, 150, 0.15)',
     borderColor: Colors.terracotta,
   },
   distortionText: {
@@ -203,10 +207,10 @@ export const styles = StyleSheet.create({
     marginBottom: 4,
   },
   resultBadgeText: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '700',
     color: Colors.terracotta,
-    letterSpacing: 1.0,
+    letterSpacing: 0.4,
   },
   resultMainText: {
     fontSize: 13,
@@ -214,6 +218,7 @@ export const styles = StyleSheet.create({
     lineHeight: 20,
   },
   doneBtn: {
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -226,6 +231,6 @@ export const styles = StyleSheet.create({
   doneBtnText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#FFF',
+    color: Colors.textDark,
   },
 });

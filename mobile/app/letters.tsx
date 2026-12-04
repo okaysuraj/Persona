@@ -1,6 +1,15 @@
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { styles } from '../src/styles/letters';
 import { useState, useEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Modal, SafeAreaView, StatusBar } from 'react-native';
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  ActivityIndicator,
+  Modal,
+  StatusBar,
+} from 'react-native';
 import { useRouter } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
@@ -20,10 +29,30 @@ interface LetterItem {
 }
 
 const WAX_SEALS = {
-  rose: { label: 'Rose Seal', icon: 'heart', color: '#BE185D', bg: 'rgba(190, 24, 93, 0.15)' },
-  sun: { label: 'Sol Seal', icon: 'sun', color: '#D97706', bg: 'rgba(217, 119, 6, 0.15)' },
-  feather: { label: 'Feather Seal', icon: 'feather', color: '#6366F1', bg: 'rgba(99, 102, 241, 0.15)' },
-  heart: { label: 'Empathy Seal', icon: 'shield', color: '#C85A32', bg: 'rgba(200, 90, 50, 0.15)' },
+  rose: {
+    label: 'Rose Seal',
+    icon: 'heart',
+    color: '#BE185D',
+    bg: 'rgba(190, 24, 93, 0.15)',
+  },
+  sun: {
+    label: 'Sol Seal',
+    icon: 'sun',
+    color: '#D97706',
+    bg: 'rgba(217, 119, 6, 0.15)',
+  },
+  feather: {
+    label: 'Feather Seal',
+    icon: 'feather',
+    color: '#6366F1',
+    bg: 'rgba(99, 102, 241, 0.15)',
+  },
+  heart: {
+    label: 'Empathy Seal',
+    icon: 'shield',
+    color: '#C85A32',
+    bg: 'rgba(200, 90, 50, 0.15)',
+  },
 };
 
 export default function MobileLettersScreen() {
@@ -59,7 +88,7 @@ export default function MobileLettersScreen() {
       try {
         await api.markLetterRead(letter.id);
         setLetters((prev) =>
-          prev.map((l) => (l.id === letter.id ? { ...l, is_read: true } : l))
+          prev.map((l) => (l.id === letter.id ? { ...l, is_read: true } : l)),
         );
       } catch (err) {
         console.log('Failed to mark letter read', err);
@@ -72,7 +101,10 @@ export default function MobileLettersScreen() {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     setIsGenerating(true);
     try {
-      const newLetter = await api.generateLetter(currentPersona.id, 'Spontaneous Keepsake');
+      const newLetter = await api.generateLetter(
+        currentPersona.id,
+        'Spontaneous Keepsake',
+      );
       setLetters((prev) => [newLetter, ...prev]);
       setSelectedLetter(newLetter);
     } catch (err) {
@@ -101,7 +133,9 @@ export default function MobileLettersScreen() {
         <View style={styles.headerCenter}>
           <Text style={styles.headerTitle}>Letters to You</Text>
           <Text style={styles.headerSubtitle}>
-            {currentPersona ? `Written by ${currentPersona.name}` : 'Autonomous Keepsakes'}
+            {currentPersona
+              ? `Written by ${currentPersona.name}`
+              : 'Autonomous Keepsakes'}
           </Text>
         </View>
 
@@ -127,11 +161,14 @@ export default function MobileLettersScreen() {
         <View style={styles.bannerBadge}>
           <Feather name="mail" size={12} color={Colors.terracotta} />
           <Text style={styles.bannerBadgeText}>
-            {unreadCount > 0 ? `${unreadCount} UNREAD EPISTLE${unreadCount > 1 ? 'S' : ''}` : 'KEEPSAKE ARCHIVE'}
+            {unreadCount > 0
+              ? `${unreadCount} UNREAD EPISTLE${unreadCount > 1 ? 'S' : ''}`
+              : 'KEEPSAKE ARCHIVE'}
           </Text>
         </View>
         <Text style={styles.bannerDesc}>
-          Letters written by your companion in solitary contemplation, reflecting on your bond and shared milestones.
+          Letters written by your companion in solitary contemplation,
+          reflecting on your bond and shared milestones.
         </Text>
       </View>
 
@@ -148,7 +185,8 @@ export default function MobileLettersScreen() {
           </View>
           <Text style={styles.emptyTitle}>No Letters Yet</Text>
           <Text style={styles.emptySubtitle}>
-            As your bond deepens with {currentPersona?.name || 'your companion'}, they will write autonomous letters to you.
+            As your bond deepens with {currentPersona?.name || 'your companion'}
+            , they will write autonomous letters to you.
           </Text>
           <TouchableOpacity
             style={styles.emptyCTA}
@@ -185,8 +223,14 @@ export default function MobileLettersScreen() {
                 activeOpacity={0.8}
               >
                 {/* Wax Seal Emblem */}
-                <View style={[styles.waxSealPill, { backgroundColor: seal.bg }]}>
-                  <Feather name={seal.icon as any} size={13} color={seal.color} />
+                <View
+                  style={[styles.waxSealPill, { backgroundColor: seal.bg }]}
+                >
+                  <Feather
+                    name={seal.icon as any}
+                    size={13}
+                    color={seal.color}
+                  />
                   <Text style={[styles.waxSealPillText, { color: seal.color }]}>
                     {seal.label}
                   </Text>
@@ -215,7 +259,11 @@ export default function MobileLettersScreen() {
                   </Text>
                   <View style={styles.openPill}>
                     <Text style={styles.openPillText}>Read Epistle</Text>
-                    <Feather name="arrow-right" size={12} color={Colors.terracotta} />
+                    <Feather
+                      name="arrow-right"
+                      size={12}
+                      color={Colors.terracotta}
+                    />
                   </View>
                 </View>
               </TouchableOpacity>
@@ -262,10 +310,20 @@ export default function MobileLettersScreen() {
                 {/* Wax Seal Header */}
                 <View style={styles.parchmentSealRow}>
                   {(() => {
-                    const seal = WAX_SEALS[selectedLetter.wax_seal] || WAX_SEALS.heart;
+                    const seal =
+                      WAX_SEALS[selectedLetter.wax_seal] || WAX_SEALS.heart;
                     return (
-                      <View style={[styles.largeSealCircle, { backgroundColor: seal.bg }]}>
-                        <Feather name={seal.icon as any} size={22} color={seal.color} />
+                      <View
+                        style={[
+                          styles.largeSealCircle,
+                          { backgroundColor: seal.bg },
+                        ]}
+                      >
+                        <Feather
+                          name={seal.icon as any}
+                          size={22}
+                          color={seal.color}
+                        />
                       </View>
                     );
                   })()}
@@ -276,23 +334,32 @@ export default function MobileLettersScreen() {
 
                 {/* Date */}
                 <Text style={styles.parchmentDate}>
-                  {new Date(selectedLetter.created_at).toLocaleDateString(undefined, {
-                    weekday: 'long',
-                    year: 'numeric',
-                    month: 'long',
-                    day: 'numeric',
-                  })}
+                  {new Date(selectedLetter.created_at).toLocaleDateString(
+                    undefined,
+                    {
+                      weekday: 'long',
+                      year: 'numeric',
+                      month: 'long',
+                      day: 'numeric',
+                    },
+                  )}
                 </Text>
 
                 {/* Letter Title */}
-                <Text style={styles.parchmentTitle}>{selectedLetter.title}</Text>
+                <Text style={styles.parchmentTitle}>
+                  {selectedLetter.title}
+                </Text>
 
                 {/* Letter Body Content */}
-                <Text style={styles.parchmentBody}>{selectedLetter.content}</Text>
+                <Text style={styles.parchmentBody}>
+                  {selectedLetter.content}
+                </Text>
 
                 {/* Sign-off */}
                 <View style={styles.parchmentSignoff}>
-                  <Text style={styles.signoffPrefix}>With enduring sincerity,</Text>
+                  <Text style={styles.signoffPrefix}>
+                    With enduring sincerity,
+                  </Text>
                   <Text style={styles.signoffAuthor}>
                     {currentPersona?.name || 'Your Companion'}
                   </Text>

@@ -1,15 +1,23 @@
-import React from 'react';
-import { TouchableOpacity, Text, StyleSheet, ViewStyle, TextStyle, ActivityIndicator, View } from 'react-native';
-import * as Haptics from 'expo-haptics';
-import { Colors, BorderRadius } from '../../constants/theme';
+import type { ReactNode } from 'react';
+import {
+  Text,
+  StyleSheet,
+  ActivityIndicator,
+  View,
+  type StyleProp,
+  type ViewStyle,
+  type TextStyle,
+} from 'react-native';
+import { Colors } from '../../constants/theme';
+import { SpringPressable } from './SpringPressable';
 
 interface GlowButtonProps {
   title: string;
   onPress: () => void;
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
   textStyle?: TextStyle;
-  icon?: React.ReactNode;
-  trailingIcon?: React.ReactNode;
+  icon?: ReactNode;
+  trailingIcon?: ReactNode;
   variant?:
     | 'primary'
     | 'terracotta'
@@ -24,8 +32,7 @@ interface GlowButtonProps {
   loading?: boolean;
   disabled?: boolean;
 }
-
-export const GlowButton: React.FC<GlowButtonProps> = ({
+export function GlowButton({
   title,
   onPress,
   style,
@@ -36,100 +43,76 @@ export const GlowButton: React.FC<GlowButtonProps> = ({
   size = 'md',
   loading = false,
   disabled = false,
-}) => {
-  const handlePress = () => {
-    if (disabled || loading) return;
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    onPress();
-  };
-
-  const getBackgroundColor = () => {
-    if (variant === 'secondary') return 'rgba(255, 255, 255, 0.05)';
-    if (variant === 'ghost') return 'transparent';
-    if (variant === 'danger') return 'rgba(200, 90, 50, 0.2)';
-    if (variant === 'ochre') return Colors.amber;
-    // Primary / Terracotta / Default
-    return Colors.terracotta; // #C85A32
-  };
-
-  const getBorderColor = () => {
-    if (variant === 'secondary') return 'rgba(255, 255, 255, 0.09)';
-    if (variant === 'ghost') return 'transparent';
-    if (variant === 'danger') return 'rgba(200, 90, 50, 0.4)';
-    return 'rgba(255, 255, 255, 0.1)';
-  };
-
-  const getTextColor = () => {
-    if (variant === 'secondary') return Colors.text;
-    if (variant === 'ghost') return Colors.textSecondary;
-    if (variant === 'danger') return '#FF7A59';
-    return '#FFFFFF';
-  };
-
-  const isSmall = size === 'sm';
-  const isLarge = size === 'lg';
-
+}: GlowButtonProps) {
+  const secondary = variant === 'secondary' || variant === 'ghost';
+  const foreground =
+    variant === 'danger'
+      ? Colors.danger
+      : secondary
+        ? Colors.text
+        : Colors.textDark;
+  const background =
+    variant === 'ghost'
+      ? 'transparent'
+      : variant === 'secondary'
+        ? Colors.surfaceElevated
+        : variant === 'danger'
+          ? 'rgba(255,128,125,0.12)'
+          : Colors.primary;
   return (
-    <TouchableOpacity
-      activeOpacity={0.82}
-      onPress={handlePress}
+    <SpringPressable
+      onPress={onPress}
       disabled={disabled || loading}
+      accessibilityState={{ disabled: disabled || loading, busy: loading }}
+      accessibilityLabel={title}
       style={[
         styles.button,
         {
-          backgroundColor: getBackgroundColor(),
-          borderColor: getBorderColor(),
-          paddingVertical: isSmall ? 8 : isLarge ? 16 : 12,
-          paddingHorizontal: isSmall ? 14 : isLarge ? 24 : 18,
+          backgroundColor: background,
+          minHeight: size === 'sm' ? 44 : 54,
+          paddingHorizontal: size === 'sm' ? 16 : 22,
         },
-        disabled && styles.disabled,
         style,
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={getTextColor()} size="small" />
+        <ActivityIndicator color={foreground} />
       ) : (
-        <View style={styles.contentRow}>
-          {icon && <View style={styles.leadingIcon}>{icon}</View>}
+        <View style={styles.content}>
+          {icon}
           <Text
             style={[
               styles.text,
-              { color: getTextColor(), fontSize: isSmall ? 13 : 15 },
+              { color: foreground, fontSize: size === 'sm' ? 15 : 17 },
               textStyle,
             ]}
           >
             {title}
           </Text>
-          {trailingIcon && <View style={styles.trailingIcon}>{trailingIcon}</View>}
+          {trailingIcon}
         </View>
       )}
-    </TouchableOpacity>
+    </SpringPressable>
   );
-};
-
+}
 const styles = StyleSheet.create({
   button: {
-    borderRadius: BorderRadius.md, // 16px
-    borderWidth: 1,
+    borderRadius: 18,
+    borderCurve: 'continuous',
     alignItems: 'center',
     justifyContent: 'center',
+    paddingVertical: 13,
   },
-  contentRow: {
+  content: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  leadingIcon: {
-    marginRight: 8,
-  },
-  trailingIcon: {
-    marginLeft: 8,
+    gap: 9,
   },
   text: {
     fontWeight: '600',
-    letterSpacing: 0.3,
-  },
-  disabled: {
-    opacity: 0.45,
+    letterSpacing: -0.2,
+    flexShrink: 1,
+    textAlign: 'center',
   },
 });

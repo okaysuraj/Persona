@@ -1,80 +1,83 @@
-/**
- * PERSONA MOBILE — VISUAL DESIGN SYSTEM
- * Exact match with web app editorial minimalist candlelight design language.
- */
+// Native dark surfaces, system typography, and a restrained peach accent.
 import { Platform } from 'react-native';
 
 export const Colors = {
   // Canvas & Background
-  background: '#121211', // Evening candlelight canvas
+  background: '#101114', // Primary canvas
   backgroundLight: '#FAF8F5', // Warm daylight canvas
-  canvas: '#121211',
+  canvas: '#101114',
   canvasLight: '#FAF8F5',
 
   // Cards & Surfaces
-  surface: '#191817', // Elevated card surface
-  surfaceElevated: '#1F1E1C',
+  surface: '#1C1D22', // Elevated card surface
+  surfaceElevated: '#28292F',
   surfaceLight: '#FFFFFF',
   surfaceSubtle: 'rgba(255, 255, 255, 0.035)',
 
   // Borders
-  border: '#2A2826',
+  border: '#34353D',
   borderSubtle: 'rgba(255, 255, 255, 0.07)',
   borderLight: '#E7E3DC',
   borderHighlight: 'rgba(255, 255, 255, 0.12)',
 
-  // Primary Accent — Terracotta
-  primary: '#C85A32',
-  primaryLight: '#E0754D',
-  primaryHover: '#B34B24',
-  primaryDark: '#943A18',
-  terracotta: '#C85A32',
+  // Primary accent — Peach
+  primary: '#F0AD96',
+  primaryLight: '#F6C8B9',
+  primaryHover: '#DE957E',
+  primaryDark: '#B75338',
+  terracotta: '#F0AD96',
   terracottaLight: '#FCF4F0',
-  terracottaBg: 'rgba(200, 90, 50, 0.12)',
-  terracottaBorder: 'rgba(200, 90, 50, 0.28)',
+  terracottaBg: 'rgba(240, 173, 150, 0.12)',
+  terracottaBorder: 'rgba(240, 173, 150, 0.28)',
 
   // Typographic Tones
-  text: '#F5F2EC', // Primary warm white
-  textSecondary: '#BDB7AC', // Editorial warm gray
-  textMuted: '#8C877F', // Subdued stone
-  textDark: '#141312', // Light mode primary text
+  text: '#F5F5F7', // Primary warm white
+  textSecondary: '#B0B0BB', // Secondary text
+  textMuted: '#93939F', // Subdued stone
+  textDark: '#211A18', // Light mode primary text
 
   // Semantic & Emotional Aliases
-  online: '#10B981', // Present / active badge
-  success: '#10B981',
-  warning: '#E0A34E',
-  danger: '#C85A32',
-  amber: '#E0A34E',
+  online: '#79C7A2', // Present / active badge
+  success: '#79C7A2',
+  warning: '#E9C17D',
+  danger: '#FF807D',
+  amber: '#E9C17D',
 
   // Backwards compatibility aliases
-  forestGreen: '#C85A32', // Mapped to Terracotta for seamless consistency
-  burgundy: '#B34B24', // Mapped to deep Terracotta
-  ochre: '#E0A34E',
-  romantic: '#C85A32',
-  romanticLight: '#E0A34E',
+  forestGreen: '#F0AD96', // Legacy accent alias
+  burgundy: '#DE957E', // Legacy deep accent alias
+  ochre: '#E9C17D',
+  romantic: '#F0AD96',
+  romanticLight: '#E9C17D',
   glass: 'rgba(255, 255, 255, 0.04)',
   glassBorder: 'rgba(255, 255, 255, 0.08)',
   glassHover: 'rgba(255, 255, 255, 0.07)',
   glassElevated: 'rgba(255, 255, 255, 0.06)',
-  borderGlow: 'rgba(200, 90, 50, 0.35)',
-  borderGlowRed: 'rgba(200, 90, 50, 0.35)',
+  borderGlow: 'rgba(240, 173, 150, 0.35)',
+  borderGlowRed: 'rgba(240, 173, 150, 0.35)',
   surfaceGlass: 'rgba(255, 255, 255, 0.04)',
-  surfaceGlassRed: 'rgba(200, 90, 50, 0.14)',
+  surfaceGlassRed: 'rgba(240, 173, 150, 0.14)',
 
   // Gradients
-  vignetteBottom: ['transparent', 'rgba(18, 18, 17, 0.85)', '#121211'] as const,
-  vignetteTop: ['#121211', 'rgba(18, 18, 17, 0.65)', 'transparent'] as const,
-  terracottaGradient: ['#C85A32', '#B34B24'] as const,
-  forestGradient: ['#C85A32', '#943A18'] as const,
-  burgundyGradient: ['#B34B24', '#7D2D10'] as const,
-  ochreGradient: ['#E0A34E', '#B87A28'] as const,
-  cardGradient: ['#1F1E1C', '#191817'] as const,
-  primaryGradient: ['#C85A32', '#B34B24'] as const,
-  romanticGradient: ['#C85A32', '#943A18'] as const,
-  glassGradient: ['rgba(255, 255, 255, 0.06)', 'rgba(255, 255, 255, 0.02)'] as const,
-  glassGradientRed: ['rgba(200, 90, 50, 0.20)', 'rgba(200, 90, 50, 0.06)'] as const,
-  callGradient: ['#121211', '#191817', '#121211'] as const,
-  duoGradient: ['#C85A32', '#E0A34E'] as const,
+  vignetteBottom: ['transparent', 'rgba(16, 17, 20, 0.85)', '#101114'] as const,
+  vignetteTop: ['#101114', 'rgba(16, 17, 20, 0.65)', 'transparent'] as const,
+  terracottaGradient: ['#F0AD96', '#DE957E'] as const,
+  forestGradient: ['#F0AD96', '#B75338'] as const,
+  burgundyGradient: ['#DE957E', '#7D2D10'] as const,
+  ochreGradient: ['#E9C17D', '#B87A28'] as const,
+  cardGradient: ['#28292F', '#1C1D22'] as const,
+  primaryGradient: ['#F0AD96', '#DE957E'] as const,
+  romanticGradient: ['#F0AD96', '#B75338'] as const,
+  glassGradient: [
+    'rgba(255, 255, 255, 0.06)',
+    'rgba(255, 255, 255, 0.02)',
+  ] as const,
+  glassGradientRed: [
+    'rgba(240, 173, 150, 0.20)',
+    'rgba(240, 173, 150, 0.06)',
+  ] as const,
+  callGradient: ['#101114', '#1C1D22', '#101114'] as const,
+  duoGradient: ['#F0AD96', '#E9C17D'] as const,
 };
 
 export const Spacing = {
@@ -89,31 +92,43 @@ export const Spacing = {
 export const BorderRadius = {
   xs: 6,
   sm: 10,
-  md: 16,     // Buttons, input containers
-  lg: 22,     // Floating sheets, character frames
-  xl: 28,     // Organic panels
+  md: 16, // Buttons, input containers
+  lg: 22, // Floating sheets, character frames
+  xl: 28, // Organic panels
   round: 9999,
   full: 9999,
 };
 
-// Intimate, editorial typographic scale
+// Native type scale; body copy follows the device text-size preference.
 export const Typography = {
   screenTitle: 34,
   characterName: 28,
   hero: 32,
   title: 22,
   aiResponse: 17,
-  userResponse: 15,
+  userResponse: 17,
   subtitle: 16,
-  body: 15,
-  bodySm: 13,
-  metadata: 11,
-  caption: 12,
+  body: 17,
+  bodySm: 15,
+  metadata: 12,
+  caption: 13,
 
   fontFamily: {
-    serif: Platform.select({ ios: 'Georgia', android: 'serif', default: 'serif' }),
-    sans: Platform.select({ ios: 'System', android: 'sans-serif', default: 'sans-serif' }),
-    mono: Platform.select({ ios: 'Courier', android: 'monospace', default: 'monospace' }),
+    serif: Platform.select({
+      ios: 'System',
+      android: 'sans-serif',
+      default: 'system-ui',
+    }),
+    sans: Platform.select({
+      ios: 'System',
+      android: 'sans-serif',
+      default: 'sans-serif',
+    }),
+    mono: Platform.select({
+      ios: 'Courier',
+      android: 'monospace',
+      default: 'monospace',
+    }),
   },
 
   lineHeight: {
@@ -122,8 +137,10 @@ export const Typography = {
     hero: 38,
     title: 28,
     aiResponse: 26,
-    userResponse: 22,
-    body: 22,
+    userResponse: 25,
+    body: 25,
     caption: 16,
   },
 };
+
+export const Motion = { stiffness: 360, damping: 38, mass: 1 };

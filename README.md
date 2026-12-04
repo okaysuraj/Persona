@@ -60,6 +60,8 @@ For a hosted backend or an Expo tunnel, create `mobile/.env` and set `EXPO_PUBLI
 
 `mobile/eas.json` contains build profiles. Set the actual backend URL in the build environment before creating a device build.
 
+The mobile interface follows the Apple design skill in `.agents/skills/apple-design`: native system typography, graphite surfaces, peach actions, a floating material tab bar, and interruptible spring sheets. Shared controls live in `mobile/src/components/common`; color, spacing, type, and motion values live in `mobile/src/constants/theme.ts`. Accessibility preferences adapt motion, transparency, and contrast. Bundled portraits keep the demo photo collection available offline.
+
 ## Where code belongs
 
 ```text

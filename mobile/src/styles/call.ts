@@ -5,7 +5,7 @@ import { Colors, BorderRadius, Spacing } from '../constants/theme';
 export const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.background, // #121211
+    backgroundColor: Colors.background, // #101114
   },
   safeArea: {
     flex: 1,
@@ -20,8 +20,8 @@ export const styles = StyleSheet.create({
     marginTop: 10,
   },
   closeBtn: {
-    width: 36,
-    height: 36,
+    width: 44,
+    height: 44,
     borderRadius: 18,
     backgroundColor: 'rgba(255, 255, 255, 0.05)',
     borderWidth: 1,
@@ -53,8 +53,8 @@ export const styles = StyleSheet.create({
     backgroundColor: '#10B981',
   },
   screenCategory: {
-    fontSize: 9,
-    letterSpacing: 1.6,
+    fontSize: 12,
+    letterSpacing: 0.4,
     color: Colors.terracotta,
     fontWeight: '700',
   },
@@ -71,7 +71,7 @@ export const styles = StyleSheet.create({
   durationText: {
     color: Colors.textMuted,
     fontSize: 13,
-    letterSpacing: 1.5,
+    letterSpacing: 0.4,
     marginTop: 8,
     fontVariant: ['tabular-nums'],
   },
@@ -89,8 +89,8 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   outerGlowRingSpeaking: {
-    borderColor: 'rgba(200, 90, 50, 0.35)',
-    backgroundColor: 'rgba(200, 90, 50, 0.05)',
+    borderColor: 'rgba(240, 173, 150, 0.35)',
+    backgroundColor: 'rgba(240, 173, 150, 0.05)',
     transform: [{ scale: 1.05 }],
   },
   midGlowRing: {
@@ -103,7 +103,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   midGlowRingSpeaking: {
-    borderColor: 'rgba(200, 90, 50, 0.5)',
+    borderColor: 'rgba(240, 173, 150, 0.5)',
   },
   portraitFrame: {
     width: 170,
@@ -142,8 +142,8 @@ export const styles = StyleSheet.create({
     marginVertical: Spacing.sm,
   },
   promptsLabel: {
-    fontSize: 9,
-    letterSpacing: 1.6,
+    fontSize: 12,
+    letterSpacing: 0.4,
     color: Colors.textMuted,
     fontWeight: '700',
     marginBottom: 6,
@@ -155,6 +155,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: Spacing.xs,
   },
   topicChip: {
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
@@ -169,7 +170,7 @@ export const styles = StyleSheet.create({
     opacity: 0.4,
   },
   topicChipText: {
-    fontSize: 11,
+    fontSize: 12,
     color: '#E5E0D8',
     fontWeight: '500',
   },
@@ -184,7 +185,7 @@ export const styles = StyleSheet.create({
     flex: 1,
     height: 56,
     borderRadius: BorderRadius.md,
-    backgroundColor: '#1E1D1B',
+    backgroundColor: '#28292F',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.08)',
     alignItems: 'center',
@@ -192,11 +193,11 @@ export const styles = StyleSheet.create({
     gap: 4,
   },
   controlBtnMuted: {
-    backgroundColor: 'rgba(200, 90, 50, 0.1)',
-    borderColor: 'rgba(200, 90, 50, 0.3)',
+    backgroundColor: 'rgba(240, 173, 150, 0.1)',
+    borderColor: 'rgba(240, 173, 150, 0.3)',
   },
   controlBtnText: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '600',
     color: Colors.textSecondary,
     letterSpacing: 0.8,
@@ -216,9 +217,9 @@ export const styles = StyleSheet.create({
     elevation: 3,
   },
   leaveBtnText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
     color: '#FFF',
-    letterSpacing: 1,
+    letterSpacing: 0.4,
   },
 });

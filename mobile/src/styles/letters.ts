@@ -5,7 +5,7 @@ import { Colors, Spacing, Typography } from '../constants/theme';
 export const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#121110',
+    backgroundColor: '#101114',
   },
   header: {
     flexDirection: 'row',
@@ -17,8 +17,8 @@ export const styles = StyleSheet.create({
     borderBottomColor: 'rgba(255, 255, 255, 0.06)',
   },
   backButton: {
-    width: 38,
-    height: 38,
+    width: 44,
+    height: 44,
     borderRadius: 19,
     backgroundColor: 'rgba(255, 255, 255, 0.05)',
     alignItems: 'center',
@@ -28,18 +28,19 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
   },
   headerTitle: {
-    color: '#FAF8F5',
+    color: '#F5F5F7',
     fontSize: 16,
     fontWeight: '700',
     letterSpacing: -0.2,
   },
   headerSubtitle: {
-    color: '#8C877F',
-    fontSize: 11,
-    fontFamily: Typography.fontFamily.mono,
+    color: '#93939F',
+    fontSize: 12,
+    fontFamily: Typography.fontFamily.sans,
     marginTop: 1,
   },
   generateButton: {
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
@@ -58,7 +59,7 @@ export const styles = StyleSheet.create({
     paddingVertical: Spacing.md,
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(255, 255, 255, 0.04)',
-    backgroundColor: '#161514',
+    backgroundColor: '#101114',
   },
   bannerBadge: {
     flexDirection: 'row',
@@ -68,13 +69,13 @@ export const styles = StyleSheet.create({
   },
   bannerBadgeText: {
     color: Colors.terracotta,
-    fontSize: 10,
-    fontFamily: Typography.fontFamily.mono,
+    fontSize: 12,
+    fontFamily: Typography.fontFamily.sans,
     fontWeight: '700',
     letterSpacing: 0.8,
   },
   bannerDesc: {
-    color: '#A39E96',
+    color: '#B0B0BB',
     fontSize: 12,
     lineHeight: 17,
   },
@@ -85,9 +86,9 @@ export const styles = StyleSheet.create({
     gap: 12,
   },
   loadingText: {
-    color: '#A39E96',
+    color: '#B0B0BB',
     fontSize: 13,
-    fontFamily: Typography.fontFamily.mono,
+    fontFamily: Typography.fontFamily.sans,
   },
   emptyContainer: {
     flex: 1,
@@ -105,13 +106,13 @@ export const styles = StyleSheet.create({
     marginBottom: 16,
   },
   emptyTitle: {
-    color: '#FAF8F5',
+    color: '#F5F5F7',
     fontSize: 18,
     fontWeight: '700',
     marginBottom: 6,
   },
   emptySubtitle: {
-    color: '#8C877F',
+    color: '#93939F',
     fontSize: 13,
     textAlign: 'center',
     lineHeight: 19,
@@ -139,14 +140,14 @@ export const styles = StyleSheet.create({
     gap: 12,
   },
   letterCard: {
-    backgroundColor: '#191817',
+    backgroundColor: '#1C1D22',
     borderRadius: 18,
     padding: 16,
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.06)',
   },
   letterCardUnread: {
-    borderColor: 'rgba(200, 90, 50, 0.35)',
+    borderColor: 'rgba(240, 173, 150, 0.35)',
     backgroundColor: '#1E1B19',
   },
   waxSealPill: {
@@ -160,8 +161,8 @@ export const styles = StyleSheet.create({
     marginBottom: 10,
   },
   waxSealPillText: {
-    fontSize: 10,
-    fontFamily: Typography.fontFamily.mono,
+    fontSize: 12,
+    fontFamily: Typography.fontFamily.sans,
     fontWeight: '600',
     textTransform: 'uppercase',
   },
@@ -176,22 +177,22 @@ export const styles = StyleSheet.create({
     marginBottom: 12,
   },
   letterOccasion: {
-    color: '#8C877F',
-    fontSize: 10,
-    fontFamily: Typography.fontFamily.mono,
+    color: '#93939F',
+    fontSize: 12,
+    fontFamily: Typography.fontFamily.sans,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
     marginBottom: 3,
   },
   letterTitle: {
-    color: '#FAF8F5',
+    color: '#F5F5F7',
     fontSize: 16,
     fontWeight: '700',
     lineHeight: 22,
     marginBottom: 6,
   },
   letterExcerpt: {
-    color: '#A39E96',
+    color: '#B0B0BB',
     fontSize: 12,
     lineHeight: 18,
   },
@@ -205,8 +206,8 @@ export const styles = StyleSheet.create({
   },
   letterDate: {
     color: '#78746E',
-    fontSize: 11,
-    fontFamily: Typography.fontFamily.mono,
+    fontSize: 12,
+    fontFamily: Typography.fontFamily.sans,
   },
   openPill: {
     flexDirection: 'row',
@@ -215,7 +216,7 @@ export const styles = StyleSheet.create({
   },
   openPillText: {
     color: Colors.terracotta,
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
   },
   // Reader Modal Styles
@@ -233,8 +234,8 @@ export const styles = StyleSheet.create({
     borderBottomColor: 'rgba(255, 255, 255, 0.06)',
   },
   closeReaderBtn: {
-    width: 36,
-    height: 36,
+    width: 44,
+    height: 44,
     borderRadius: 18,
     backgroundColor: 'rgba(255, 255, 255, 0.05)',
     alignItems: 'center',
@@ -244,7 +245,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
   },
   readerHeaderTitle: {
-    color: '#FAF8F5',
+    color: '#F5F5F7',
     fontSize: 15,
     fontWeight: '700',
   },
@@ -260,7 +261,7 @@ export const styles = StyleSheet.create({
     borderRadius: 24,
     padding: 24,
     borderWidth: 1,
-    borderColor: 'rgba(200, 90, 50, 0.2)',
+    borderColor: 'rgba(240, 173, 150, 0.2)',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.35,
@@ -282,19 +283,19 @@ export const styles = StyleSheet.create({
   },
   parchmentOccasionBadge: {
     color: Colors.terracotta,
-    fontSize: 11,
-    fontFamily: Typography.fontFamily.mono,
+    fontSize: 12,
+    fontFamily: Typography.fontFamily.sans,
     fontWeight: '600',
     textTransform: 'uppercase',
   },
   parchmentDate: {
-    color: '#8C877F',
-    fontSize: 11,
-    fontFamily: Typography.fontFamily.mono,
+    color: '#93939F',
+    fontSize: 12,
+    fontFamily: Typography.fontFamily.sans,
     marginBottom: 12,
   },
   parchmentTitle: {
-    color: '#FAF8F5',
+    color: '#F5F5F7',
     fontSize: 22,
     fontWeight: '700',
     lineHeight: 28,
@@ -315,17 +316,18 @@ export const styles = StyleSheet.create({
     borderTopColor: 'rgba(255, 255, 255, 0.08)',
   },
   signoffPrefix: {
-    color: '#8C877F',
+    color: '#93939F',
     fontSize: 12,
     fontStyle: 'italic',
   },
   signoffAuthor: {
-    color: '#FAF8F5',
+    color: '#F5F5F7',
     fontSize: 16,
     fontWeight: '700',
     marginTop: 4,
   },
   readerDoneBtn: {
+    minHeight: 44,
     marginTop: 20,
     backgroundColor: 'rgba(255, 255, 255, 0.06)',
     paddingVertical: 14,
@@ -335,7 +337,7 @@ export const styles = StyleSheet.create({
     borderColor: 'rgba(255, 255, 255, 0.08)',
   },
   readerDoneText: {
-    color: '#FAF8F5',
+    color: '#F5F5F7',
     fontSize: 13,
     fontWeight: '600',
     letterSpacing: 0.3,
